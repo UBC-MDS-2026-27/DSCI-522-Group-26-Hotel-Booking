@@ -1,6 +1,6 @@
 ---
 title: "Predicting Hotel Booking Cancellations"
-author: Trung Nghia Vo, Misha Shen, Nathan Li, Anushka Seth
+author: Trung Nghia Vo, Misha Shen, Nathan Li, Anushka Seth 
 date: 2026-11-19
 format:
   html:
