@@ -11,7 +11,7 @@ This project analyzes hotel booking data and develops a baseline model to predic
 
 ## Live report URL
 
-You can read an live copy of the report at https://ubc-mds-2026-27.github.io/DSCI-522-Group-26-Hotel-Booking/
+You can read a copy of the report at https://ubc-mds-2026-27.github.io/DSCI-522-Group-26-Hotel-Booking/
 
 ## Summary
 
