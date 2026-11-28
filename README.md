@@ -9,6 +9,10 @@ This project analyzes hotel booking data and develops a baseline model to predic
 - Nathan Li
 - Anushka Seth
 
+## Live report URL
+
+You can read an live copy of the report at https://ubc-mds-2026-27.github.io/DSCI-522-Group-26-Hotel-Booking/
+
 ## Summary
 
 This project asks whether hotel-booking information available at reservation time can predict whether a booking will be cancelled. We compare a majority-class baseline with logistic regression and evaluate both on a held-out test set. Logistic regression performs much better at ranking and identifying cancellations, and a lower decision threshold catches more cancellations while producing more false alarms. These findings could help hotels direct cancellation-risk follow-up more effectively, but the best threshold depends on hotel-specific costs and must be validated on future and external bookings.
