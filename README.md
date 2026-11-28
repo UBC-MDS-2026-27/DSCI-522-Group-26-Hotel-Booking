@@ -53,6 +53,9 @@ These metrics are the results currently documented in the report and may change 
 
 ```text
 .
+├── docs/
+│   ├── index.html             # Published report for GitHub Pages
+│   └── .nojekyll              # Serve the report without Jekyll
 ├── analysis/
 │   ├── main_analysis.qmd       # Analysis source
 │   └── main_analysis.html      # Rendered report
@@ -67,6 +70,7 @@ These metrics are the results currently documented in the report and may change 
 ```
 
 The raw and processed CSV files are created by the analysis when it is rendered.
+The docs/ directory is populated when the rendered report is prepared for GitHub Pages publication.
 
 ## How to run the analysis
 
