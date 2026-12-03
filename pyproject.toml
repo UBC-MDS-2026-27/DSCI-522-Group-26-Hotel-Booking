@@ -3,6 +3,7 @@ name = "DSCI-522-Group-26-Hotel-Booking"
 version = "0.0.1"
 requires-python = ">=3.14"
 dependencies = [
+    "click==8.5.1",
     "ipykernel==7.4.0",
     "jupyter==1.1.1",
     "kagglehub==1.0.3",
