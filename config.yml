@@ -1,5 +1,21 @@
-# placeholder for config file
+seed: 42
+
 data:
   kaggle_dataset: jessemostipak/hotel-booking-demand
   file_name: hotel_bookings.csv
   raw: data/raw/hotel_bookings.csv
+  train: data/processed/hotel_bookings_train.csv
+  test: data/processed/hotel_bookings_test.csv
+
+split:
+  target: is_canceled
+  test_size: 0.2
+  drop_columns:
+    - reservation_status
+    - reservation_status_date
+    - assigned_room_type
+    - booking_changes
+    - days_in_waiting_list
+  id_columns: # numeric IDs that are treated as categories
+    - agent
+    - company

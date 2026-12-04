@@ -1,7 +1,7 @@
 """
-Step 1: download the Hotel Booking Demand data from Kaggle and save it as csv.
+Step 1: download the Hotel Booking Demand data from Kaggle and save it as csv in data/raw
 
-Usage: python scripts/download_data.py --config config.yml
+Usage: uv run python scripts/download_data.py --config config.yml
 """
 
 # import libraries/packages
