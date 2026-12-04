@@ -7,6 +7,11 @@ data:
   train: data/processed/hotel_bookings_train.csv
   test: data/processed/hotel_bookings_test.csv
 
+results:
+  figures: results/figures
+  tables: results/tables
+  model: results/models/hotel_cancellation_model.pkl
+
 split:
   target: is_canceled
   test_size: 0.2
@@ -19,3 +24,11 @@ split:
   id_columns: # numeric IDs that are treated as categories
     - agent
     - company
+
+model:
+  cv_folds: 5
+  max_iter: 1000
+  selection_metric: average_precision
+  threshold_min: 0.20
+  threshold_max: 0.80
+  threshold_step: 0.05
