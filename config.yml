@@ -1,0 +1,5 @@
+# placeholder for config file
+data:
+  kaggle_dataset: jessemostipak/hotel-booking-demand
+  file_name: hotel_bookings.csv
+  raw: data/raw/hotel_bookings.csv
