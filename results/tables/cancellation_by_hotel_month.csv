@@ -1,0 +1,25 @@
+hotel,arrival_date_month,cancellation_rate
+City Hotel,January,0.3943196829590489
+City Hotel,February,0.3841158841158841
+City Hotel,March,0.36675004810467576
+City Hotel,April,0.4625228519195612
+City Hotel,May,0.4402871105681124
+City Hotel,June,0.4487503954444796
+City Hotel,July,0.4067015063018752
+City Hotel,August,0.4001117630623079
+City Hotel,September,0.4125418060200669
+City Hotel,October,0.42724714451249796
+City Hotel,November,0.37809798270893374
+City Hotel,December,0.4263729631864816
+Resort Hotel,January,0.15397727272727274
+Resort Hotel,February,0.2609223300970874
+Resort Hotel,March,0.2357197258187357
+Resort Hotel,April,0.29469415343021294
+Resort Hotel,May,0.29275970619097585
+Resort Hotel,June,0.32821576763485477
+Resort Hotel,July,0.31705963938973647
+Resort Hotel,August,0.33931317273193234
+Resort Hotel,September,0.31669394435351883
+Resort Hotel,October,0.2769985974754558
+Resort Hotel,November,0.19865145228215766
+Resort Hotel,December,0.23981042654028437
