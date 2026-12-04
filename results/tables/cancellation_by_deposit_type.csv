@@ -1,0 +1,4 @@
+deposit_type,cancellation_rate,bookings
+Refundable,0.22556390977443608,133
+No Deposit,0.2833424971910784,83662
+Non Refund,0.9937697362806179,11717
