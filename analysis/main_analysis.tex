@@ -1,0 +1,958 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Predicting Hotel Booking Cancellations},
+  pdfauthor={Trung Nghia Vo, Misha Shen, Nathan Li, Anushka Seth},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Predicting Hotel Booking Cancellations}
+\author{Trung Nghia Vo, Misha Shen, Nathan Li, Anushka Seth}
+\date{2026-11-19}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{from}\NormalTok{ pathlib }\ImportTok{import}\NormalTok{ Path}
+
+\ImportTok{import}\NormalTok{ pandas }\ImportTok{as}\NormalTok{ pd}
+\ImportTok{import}\NormalTok{ yaml}
+
+\NormalTok{ROOT }\OperatorTok{=}\NormalTok{ Path.cwd().resolve()}
+\ControlFlowTok{if}\NormalTok{ ROOT.name }\OperatorTok{==} \StringTok{"analysis"}\NormalTok{:}
+\NormalTok{    ROOT }\OperatorTok{=}\NormalTok{ ROOT.parent}
+
+\NormalTok{cfg }\OperatorTok{=}\NormalTok{ yaml.safe\_load((ROOT }\OperatorTok{/} \StringTok{"config.yml"}\NormalTok{).read\_text())}
+\NormalTok{TABLES }\OperatorTok{=}\NormalTok{ ROOT }\OperatorTok{/}\NormalTok{ cfg[}\StringTok{"results"}\NormalTok{][}\StringTok{"tables"}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Summary}\label{summary}
+
+This project asked whether information known when a hotel booking is
+made can predict whether that booking will be cancelled. Using 119,390
+bookings from two hotel types, the analysis found that logistic
+regression ranked cancellations substantially better than a
+majority-class baseline and could identify more cancellations than the
+baseline at the final held-out evaluation. The hotel could therefore use
+the model to prioritize bookings for cancellation-risk follow-up, while
+accepting a trade-off between catching cancellations and contacting
+bookings that remain active. The main limitations are that the study
+covers two hotels and a limited period, includes potentially duplicate
+records, uses a random rather than time-based test split, and chooses a
+threshold for equal precision and recall rather than hotel-specific
+costs.
+
+\section{Introduction}\label{introduction}
+
+Hotel cancellations create uncertainty for room inventory, staffing, and
+revenue management. When a booking is cancelled after an inventory
+decision or guest-arrival plan has been made, the hotel may lose a room
+opportunity or spend resources on guests who are unlikely to cancel. A
+useful cancellation-prediction model could flag high-risk reservations
+for targeted communication, revised deposit or payment policies, or a
+carefully managed overbooking strategy. The value of such a model
+depends on both its ability to rank bookings by risk and the
+consequences of any intervention, because not every hotel action is
+appropriate for every false alarm.
+
+This report answers the following question: \textbf{Can booking
+information available at reservation time predict whether a hotel
+booking will be cancelled, and how does changing the decision threshold
+affect the usefulness of the prediction?} The question is actionable if
+the response variable is available for past bookings and the predictors
+are available before cancellation occurs. It is measurable with the
+available data because the response is a binary cancellation indicator
+and the predictors describe individual reservations.
+
+The Hotel Booking Demand dataset was originally published by Antonio,
+Almeida, and Nunes and is publicly distributed through Kaggle {[}1,2{]}.
+Each row represents one booking made for a city hotel or resort hotel.
+The original source contains 119,390 rows and variables describing
+booking timing, length of stay, guest composition, deposit and market
+information, previous cancellations, and customer characteristics
+{[}1,2{]}. The variables used in this analysis describe information
+available at or near the booking stage, while the following variables
+were excluded: reservation status and reservation status date reveal the
+final outcome; assigned room type, booking changes, and days in waiting
+list may reflect events after the initial booking. The target variable
+is whether the booking was cancelled, coded as 1 for cancellation and 0
+for no cancellation. The target supports binary classification and is
+not evenly balanced: 44,224 bookings, or 37.0\%, were cancelled. These
+features and the target are sufficient to evaluate whether past patterns
+can predict cancellation in a held-out booking sample.
+
+\section{Methods}\label{methods}
+
+\subsection{Overview of the analysis}\label{overview-of-the-analysis}
+
+The goal of this analysis is to predict whether a hotel booking will be
+cancelled (\texttt{is\_canceled}) using information available about the
+booking. We used the Hotel Booking Demand dataset from Kaggle, which
+contains 119,390 bookings from a city hotel and a resort hotel. Of
+these, 44,224 (37.0\%) were cancelled and 75,166 (63.0\%) were not.
+
+We first removed five columns. \texttt{reservation\_status} and
+\texttt{reservation\_status\_date} record the outcome of the booking
+itself, so keeping them would let the model ``see'' the answer (target
+leakage). \texttt{assigned\_room\_type}, \texttt{booking\_changes} and
+\texttt{days\_in\_waiting\_list} are recorded after the booking is made,
+so they would not be available when predicting whether a new booking
+will cancel. The remaining 26 predictors were prepared as follows:
+missing values in numeric columns were replaced with the median and the
+columns were standardized, missing values in categorical columns were
+labelled ``Unknown'' and the columns were one-hot encoded, and the
+\texttt{agent} and \texttt{company} ID columns were treated as
+categories, with missing IDs coded as -1. The final model was fitted
+with 903 encoded features.
+
+We then split the data into 80\% training (95,512 bookings) and 20\%
+test (23,878 bookings), stratified by the target so both sets keep the
+37\% cancellation rate. All preprocessing was placed inside a
+scikit-learn pipeline together with the classifier, so imputation,
+scaling and encoding are learned from training data only and the test
+set cannot influence them. The test set was kept untouched until the
+very end.
+
+The remaining steps were:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Fit a baseline model and a logistic regression model and compare them
+  using 5-fold cross-validation on the training set.
+\item
+  Select the final model using the cross-validation results only.
+\item
+  Choose a decision threshold using out-of-fold predictions on the
+  training set.
+\item
+  Evaluate the final model once on the held-out test set.
+\end{enumerate}
+
+\subsection{Evaluation metrics}\label{evaluation-metrics}
+
+We report accuracy, precision, recall, F1, ROC-AUC and average precision
+(AP), but different metrics play different roles:
+
+\begin{itemize}
+\item
+  \textbf{Average precision (primary metric for model selection).} The
+  practical use of this model is to flag bookings that are likely to
+  cancel so the hotel can act on them. AP summarizes the trade-off
+  between precision (how many flagged bookings really cancel) and recall
+  (how many cancellations we catch) across all possible thresholds, and
+  it focuses on the cancellation class. It does not depend on a
+  particular threshold, so it measures how well the model ranks bookings
+  by risk. Because the baseline's AP equals the positive rate (0.370),
+  it also has an easy-to-read reference point.
+\item
+  \textbf{F1 (metric for choosing the threshold).} Once the model ranks
+  bookings, we must decide how high the predicted probability has to be
+  before a booking is flagged. We chose the threshold that maximizes F1,
+  which weights precision and recall equally. This is a neutral
+  assumption, because we do not have the hotel's actual costs of a
+  missed cancellation versus a false alarm.
+\item
+  \textbf{Precision, recall, ROC-AUC and accuracy (supporting metrics).}
+  Precision and recall show the two kinds of error directly. ROC-AUC is
+  reported as a second threshold-free measure of ranking quality. With a
+  37\% positive rate it is not badly inflated, so it agrees with AP.
+  Accuracy is reported for completeness, but it is a weak headline
+  metric here because the do-nothing baseline already reaches 63.0\%.
+\end{itemize}
+
+\subsection{Reproducible workflow}\label{reproducible-workflow}
+
+The report displays results generated by the project scripts. Run them
+from the repository root before rendering the report:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run python scripts/download\_data.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\ExtensionTok{uv}\NormalTok{ run python scripts/validate\_data.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\ExtensionTok{uv}\NormalTok{ run python scripts/clean\_split\_data.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\ExtensionTok{uv}\NormalTok{ run python scripts/exploratory\_analysis.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\ExtensionTok{uv}\NormalTok{ run python scripts/fit\_model.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\ExtensionTok{uv}\NormalTok{ run python scripts/evaluate\_model.py }\AttributeTok{{-}{-}config}\NormalTok{ config.yml}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{fit\_model.py} saves the selected model and training results.
+\texttt{evaluate\_model.py} loads that model and writes the held-out
+test results. Basic validation runs before cleaning and splitting.
+
+\subsection{Data validation}\label{data-validation}
+
+\subsubsection{Basic data checks}\label{basic-data-checks}
+
+Before cleaning and splitting, \texttt{validate\_data.py} checks the
+original CSV for file format, column names, empty observations,
+missingness, column types, duplicates, and categorical levels. These
+correspond to checklist items 1--6 and 8.
+
+Missingness limits are 0.1\% for children, 1\% for country, 15\% for
+agent, and 96\% for company. All other columns must be complete. These
+limits allow a small margin above the missingness observed in the
+original source. Non-missing categorical values must match the fixed
+source labels, and categorical columns must contain multiple observed
+levels.
+
+Failures in format, structure, missingness, types, or categories stop
+the script. Duplicate observations produce a warning and are preserved.
+The current data contains 31,994 duplicate rows after their first
+occurrence. Retaining duplicates may make evaluation optimistic if
+identical observations appear in both training and test partitions.
+
+The table below is read from the validation script's saved output; the
+report does not rerun the checks.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"basic\_validation\_results.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+& item & check & status & details \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 1 & Correct data file format & PASS & Raw CSV read successfully. \\
+1 & 2 & Correct column names & PASS & All 32 original column names
+matched. \\
+2 & 3 & No empty observations & PASS & Dataset is non-empty; no entirely
+empty rows. \\
+3 & 4 & Missingness within thresholds & PASS & Limits: children 0.1\%,
+country 1\%, agent 15\%, ... \\
+4 & 5 & Correct column data types & PASS & All original column types
+matched. \\
+5 & 6 & No duplicate observations & WARNING & 31,994 duplicate rows
+after the first occurren... \\
+6 & 8 & Correct category levels & PASS & Allowed labels and multiple
+levels checked. \\
+\end{longtable}
+}
+
+\subsection{Classification analysis}\label{classification-analysis}
+
+The training and test partitions are created by
+\texttt{clean\_split\_data.py} using the configured target, test size,
+and random seed. Exploratory analysis and model selection use the
+training partition only; the held-out test partition is used once for
+final evaluation.
+
+\subsubsection{Exploratory analysis of the training
+set}\label{exploratory-analysis-of-the-training-set}
+
+These descriptive plots are generated from the training partition by
+\texttt{exploratory\_analysis.py}. They show class balance and how
+cancellation rates vary by lead time, deposit type, hotel, and arrival
+month.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/cancellation_balance.png}}
+
+}
+
+\caption{Training-set cancellation balance}
+
+\end{figure}%
+
+\textbf{Figure 1. Training-set cancellation balance.} The plot compares
+the number and percentage of cancelled and not-cancelled bookings in the
+80\% training partition.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/cancellation_by_lead_time.png}}
+
+}
+
+\caption{Cancellation rate by booking lead time}
+
+\end{figure}%
+
+\textbf{Figure 2. Cancellation rate by booking lead time.} The bars show
+the observed cancellation rate within each lead-time interval.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/cancellation_by_deposit_type.png}}
+
+}
+
+\caption{Cancellation rate by deposit type}
+
+\end{figure}%
+
+\textbf{Figure 3. Cancellation rate by deposit type.} The bars compare
+observed cancellation rates across deposit categories.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/cancellation_by_hotel_month.png}}
+
+}
+
+\caption{Arrival-month cancellation pattern by hotel type}
+
+\end{figure}%
+
+\textbf{Figure 4. Arrival-month cancellation pattern by hotel type.} The
+heatmap shows cancellation rates for each arrival month in both hotel
+categories.
+
+\paragraph{Exploratory summary tables}\label{exploratory-summary-tables}
+
+These are the CSV summaries produced by
+\texttt{exploratory\_analysis.py}.
+
+\textbf{Cancellation balance}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"cancellation\_balance.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& status & bookings & share \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & Not cancelled & 60133 & 0.629586 \\
+1 & Cancelled & 35379 & 0.370414 \\
+\end{longtable}
+}
+
+\textbf{Cancellation rate by lead-time band}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"cancellation\_by\_lead\_time.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& lead\_time\_band & cancellation\_rate & bookings \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 0-7 & 0.097133 & 15834 \\
+1 & 8-30 & 0.277309 & 15160 \\
+2 & 31-90 & 0.378103 & 23647 \\
+3 & 91-180 & 0.448367 & 21246 \\
+4 & 181-365 & 0.553273 & 17138 \\
+5 & 366+ & 0.678729 & 2487 \\
+\end{longtable}
+}
+
+\textbf{Cancellation rate by deposit type}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"cancellation\_by\_deposit\_type.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& deposit\_type & cancellation\_rate & bookings \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & Refundable & 0.225564 & 133 \\
+1 & No Deposit & 0.283342 & 83662 \\
+2 & Non Refund & 0.993770 & 11717 \\
+\end{longtable}
+}
+
+\textbf{Cancellation rate by hotel and arrival month}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"cancellation\_by\_hotel\_month.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& hotel & arrival\_date\_month & cancellation\_rate \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & City Hotel & January & 0.394320 \\
+1 & City Hotel & February & 0.384116 \\
+2 & City Hotel & March & 0.366750 \\
+3 & City Hotel & April & 0.462523 \\
+4 & City Hotel & May & 0.440287 \\
+5 & City Hotel & June & 0.448750 \\
+6 & City Hotel & July & 0.406702 \\
+7 & City Hotel & August & 0.400112 \\
+8 & City Hotel & September & 0.412542 \\
+9 & City Hotel & October & 0.427247 \\
+10 & City Hotel & November & 0.378098 \\
+11 & City Hotel & December & 0.426373 \\
+12 & Resort Hotel & January & 0.153977 \\
+13 & Resort Hotel & February & 0.260922 \\
+14 & Resort Hotel & March & 0.235720 \\
+15 & Resort Hotel & April & 0.294694 \\
+16 & Resort Hotel & May & 0.292760 \\
+17 & Resort Hotel & June & 0.328216 \\
+18 & Resort Hotel & July & 0.317060 \\
+19 & Resort Hotel & August & 0.339313 \\
+20 & Resort Hotel & September & 0.316694 \\
+21 & Resort Hotel & October & 0.276999 \\
+22 & Resort Hotel & November & 0.198651 \\
+23 & Resort Hotel & December & 0.239810 \\
+\end{longtable}
+}
+
+\subsubsection{Models}\label{models}
+
+We compared two models:
+
+\begin{itemize}
+\item
+  \textbf{Baseline (majority-class dummy classifier).} This predicts
+  ``not cancelled'' for every booking. It does not learn anything, but
+  it gives a floor that any useful model must beat, and it shows why
+  accuracy alone is misleading here (it already scores 63.0\%).
+\item
+  \textbf{Logistic regression.} This is a standard, well-understood
+  classifier for a binary outcome. It outputs a probability of
+  cancellation for each booking, which we need in order to rank bookings
+  by risk and to adjust the decision threshold. It trains quickly with
+  903 encoded features, and its coefficients show which booking
+  characteristics raise or lower cancellation risk, which makes the
+  results easier to explain to a hotel manager. We used it as our main
+  model because it is a strong, interpretable starting point for a
+  tabular problem with many categorical variables.
+\end{itemize}
+
+\subsubsection{Cross-validated comparison (training set
+only)}\label{cross-validated-comparison-training-set-only}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"cv\_results.csv"}\NormalTok{, index\_col}\OperatorTok{=}\StringTok{"model"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+& accuracy & precision & recall & f1 & roc\_auc & average\_precision \\
+model & & & & & & \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Dummy (majority class) & 0.630 & 0.000 & 0.0 & 0.000 & 0.500 & 0.370 \\
+Logistic Regression & 0.826 & 0.806 & 0.7 & 0.749 & 0.908 & 0.868 \\
+\end{longtable}
+}
+
+Table 1. 5-fold cross-validation results on the training set
+
+\subsubsection{Visualizing cross-validation
+performance}\label{visualizing-cross-validation-performance}
+
+These mean scores are computed from cross-validation on the training
+set. Average precision is the model-selection metric; F1 is shown at the
+default threshold of 0.5.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/cv_performance.png}}
+
+}
+
+\caption{Training cross-validation performance}
+
+\end{figure}%
+
+\textbf{Figure 5. Training cross-validation performance.} The bars
+compare average precision and F1 across the five training folds for the
+baseline and logistic regression.
+
+\subsubsection{Model Selection}\label{model-selection}
+
+The table below reports the model selected by cross-validation, its
+selected threshold, and the number of encoded features from
+\texttt{fit\_model.py}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"model\_info.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& model & threshold & encoded\_features \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & Logistic Regression & 0.35 & 903 \\
+\end{longtable}
+}
+
+\subsubsection{Threshold selection (training set
+only)}\label{threshold-selection-training-set-only}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"threshold\_results.csv"}\NormalTok{, index\_col}\OperatorTok{=}\StringTok{"threshold"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& precision & recall & f1 \\
+threshold & & & \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.20 & 0.616 & 0.930 & 0.741 \\
+0.25 & 0.657 & 0.899 & 0.759 \\
+0.30 & 0.692 & 0.863 & 0.768 \\
+0.35 & 0.724 & 0.824 & 0.771 \\
+0.40 & 0.753 & 0.784 & 0.768 \\
+0.45 & 0.779 & 0.743 & 0.760 \\
+0.50 & 0.806 & 0.700 & 0.749 \\
+0.55 & 0.830 & 0.653 & 0.731 \\
+0.60 & 0.853 & 0.608 & 0.710 \\
+0.65 & 0.877 & 0.561 & 0.684 \\
+0.70 & 0.902 & 0.513 & 0.654 \\
+0.75 & 0.929 & 0.473 & 0.627 \\
+0.80 & 0.951 & 0.435 & 0.597 \\
+\end{longtable}
+}
+
+Table 2. Scoring across different thresholds (default is 0.5)
+
+\subsubsection{Visualizing the training threshold
+trade-off}\label{visualizing-the-training-threshold-trade-off}
+
+This plot uses out-of-fold predictions on the training set. The marker
+shows the threshold selected by training F1; it does not use the
+held-out test labels.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../results/figures/threshold_tradeoff.png}}
+
+}
+
+\caption{Precision-recall trade-off across decision thresholds}
+
+\end{figure}%
+
+\textbf{Figure 6. Precision-recall trade-off across decision
+thresholds.} The plot uses out-of-fold training predictions, and the
+vertical marker shows the threshold selected by training F1.
+
+\subsubsection{Final evaluation (held-out test set, used
+once)}\label{final-evaluation-held-out-test-set-used-once}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pd.read\_csv(TABLES }\OperatorTok{/} \StringTok{"test\_results.csv"}\NormalTok{, index\_col}\OperatorTok{=}\StringTok{"model"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+& accuracy & precision & recall & f1 & roc\_auc & average\_precision \\
+model & & & & & & \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Dummy (0.5) & 0.630 & 0.000 & 0.000 & 0.000 & 0.500 & 0.370 \\
+Logistic Regression (0.5) & 0.826 & 0.809 & 0.696 & 0.748 & 0.907 &
+0.865 \\
+Logistic Regression (0.35) & 0.818 & 0.726 & 0.818 & 0.769 & 0.907 &
+0.865 \\
+\end{longtable}
+}
+
+Table 3. Final results on the held-out test set
+
+\section{Results}\label{results}
+
+Figures 1 through 4 summarize the training-set cancellation patterns
+that motivated the modelling analysis. Figure 1 establishes the class
+imbalance, while Figures 2 through 4 show how cancellation rates vary by
+lead time, deposit type, arrival month, and hotel type. Table 1 and
+Figure 5 compare the model candidates, and Table 2 and Figure 6 describe
+the threshold trade-off before the final held-out evaluation in Table 3.
+
+The main finding is that booking attributes can support useful
+cancellation-risk ranking even though the majority-class baseline has
+misleadingly high accuracy. The held-out results show that the selected
+logistic regression model outperforms the baseline across the
+threshold-dependent and threshold-independent metrics, and that lowering
+the decision threshold changes the balance between missed cancellations
+and false alarms.
+
+\subsection{Model comparison}\label{model-comparison}
+
+Table 1 shows the 5-fold cross-validation results on the training set.
+The baseline reaches 63.0\% accuracy only by predicting that no booking
+cancels, so its precision, recall and F1 are all 0, its ROC-AUC is 0.500
+(no discrimination) and its AP of 0.370 equals the cancellation rate.
+Logistic regression is far better on every measure, with an AP of 0.868,
+a ROC-AUC of 0.908 and an F1 of 0.750. Because AP was our selection
+metric, logistic regression was selected as the final model.
+
+\subsection{Threshold selection}\label{threshold-selection}
+
+At the default threshold of 0.5, logistic regression has a precision of
+0.806 but a recall of only 0.700, so it misses about 3 in 10
+cancellations. Using out-of-fold predictions on the training set, we
+examined thresholds from 0.20 to 0.80. Lowering the threshold increases
+recall and lowers precision, and F1 was highest at \textbf{0.35}
+(precision 0.724, recall 0.824, F1 0.771 in the training data).
+
+\subsection{Test set performance}\label{test-set-performance}
+
+Table 3 shows the final results on the held-out test set. At the default
+threshold, the test results closely match the cross-validation estimates
+(AP 0.865 vs.~0.868, ROC-AUC 0.907 vs.~0.908, F1 0.748 vs.~0.750), so
+the model does not appear to be overfitted. With the threshold of 0.35
+chosen on training data, the test set shows the same pattern: recall
+rises from 0.697 to 0.817 and F1 from 0.748 to 0.769, while precision
+falls from 0.808 to 0.726 and accuracy falls slightly from 0.826 to
+0.818. AP and ROC-AUC are unchanged because they do not depend on the
+threshold.
+
+\subsection{Best model}\label{best-model}
+
+The best model is \textbf{logistic regression with a decision threshold
+of 0.35}. It clearly outperforms the baseline, generalizes well to
+unseen bookings, and catches about 82\% of cancellations, compared with
+about 70\% at the default threshold. The cost is more false alarms:
+about 27\% of flagged bookings do not cancel, compared with about 19\%
+at 0.5. We consider this a reasonable trade if an unsold room caused by
+a missed cancellation is more costly to the hotel than a flagged booking
+that turns out to show up. If the hotel instead wants to be more certain
+that flagged bookings will cancel, a higher threshold, such as 0.5, is
+more appropriate.
+
+\section{Discussion}\label{discussion}
+
+These results answer the stated question by showing that information
+available at booking time can identify likely cancellations, and that
+the useful threshold depends on the hotel's operational priorities. The
+findings are consistent with the training patterns in Figures 1 through
+4, where cancellation frequency varies across booking lead time, deposit
+type, and temporal or hotel characteristics. It was reasonable to expect
+some ranking advantage over the baseline because cancellation behavior
+differs across these booking attributes, although the size of the
+difference at held-out evaluation was favorable.
+
+The real-world meaning is that a hotel could use the model to rank
+reservations by cancellation risk rather than making a binary decision
+about every booking. At the 0.5 threshold, the model catches fewer
+cancellations but is more certain that a flagged booking is likely to
+cancel. At 0.35, it catches more cancellations but also flags more
+bookings that remain active. This makes the threshold decision a
+business question: the hotel should prefer the lower threshold if a
+missed cancellation is more costly, and the higher threshold if
+unnecessary intervention or a false alarm is more costly.
+
+\subsection{Limitations}\label{limitations}
+
+\begin{itemize}
+\tightlist
+\item
+  Only one model besides the baseline was compared, so we cannot say
+  logistic regression is the best possible model. Logistic regression
+  assumes linear effects on the log-odds and may miss interactions
+  between features (for example, lead time and deposit type). A
+  tree-based model such as gradient boosting is the natural next step.
+\item
+  The threshold was chosen to maximize F1, which is an assumption of
+  equal importance for precision and recall, not a cost derived from the
+  hotel's business.
+\item
+  The dataset contains duplicate rows, and copies may appear in both the
+  training and test sets, so the scores may be slightly optimistic.
+\item
+  The data come from two hotels over a limited time period, and we used
+  a random split rather than a time-based split. Performance on future
+  bookings, or at other hotels, may be lower.
+\end{itemize}
+
+If deployed, the model could affect guest communication, staffing,
+inventory control, and revenue-management decisions. At a lower
+threshold, a hotel may contact more at-risk guests or hold inventory
+more conservatively, but it will also spend resources on bookings that
+would have remained active. A higher threshold reduces this false-alert
+burden but misses more cancellations. The appropriate operating point
+should therefore be based on documented cancellation costs and the cost
+of intervention, rather than F1 alone {[}4,5{]}.
+
+Future work could compare time-based validation with the random split,
+repeat the analysis after carefully removing duplicate records, and test
+nonlinear or cost-sensitive models. It could also estimate expected
+profit or room opportunity cost for each threshold, add pricing and
+inventory information, and evaluate whether the model remains accurate
+for a later period or a hotel outside this dataset {[}1,3,5{]}.
+
+\section{References}\label{references}
+
+{[}1{]} Antonio, N., Almeida, A., \& Nunes, L. (2019). Hotel booking
+demand datasets. \emph{Data in Brief, 22}, 41-49.
+https://doi.org/10.1016/j.dib.2019.01.003
+
+{[}2{]} Mostipak, J. (2020). Hotel booking demand. Kaggle.
+https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
+
+{[}3{]} Scikit-learn developers. (n.d.). Cross-validation: evaluating
+estimator performance.
+https://scikit-learn.org/stable/modules/cross\_validation.html
+
+{[}4{]} Scikit-learn developers. (n.d.). Logistic regression.
+https://scikit-learn.org/stable/modules/generated/sklearn.linear\_model.LogisticRegression.html
+
+{[}5{]} Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \emph{The
+Elements of Statistical Learning: Data Mining, Inference, and
+Prediction} (2nd ed.). Springer.
+https://doi.org/10.1007/978-0-387-84858-7
+
+
+
+
+\end{document}
