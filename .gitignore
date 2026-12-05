@@ -6,3 +6,7 @@ analysis/*_files/
 /.quarto/
 /data/raw/
 /data/processed/
+
+# Python cache
+__pycache__/
+*.py[cod]
