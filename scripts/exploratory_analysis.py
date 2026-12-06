@@ -1,5 +1,5 @@
 """
-Generate exploratory tables and figures for the hotel booking analysis.
+Step 4: Generate exploratory tables and figures for the hotel booking analysis.
 
 The script reads the training data and saves CSV summaries and PNG figures
 under results/.

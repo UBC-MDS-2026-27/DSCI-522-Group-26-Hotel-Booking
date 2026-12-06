@@ -1,6 +1,0 @@
-# Makes the repository root the Quarto project, so the Typst PDF can load
-# figures from results/ (Typst can't read files outside the project root).
-project:
-  type: default
-  render:
-    - analysis/main_analysis.qmd

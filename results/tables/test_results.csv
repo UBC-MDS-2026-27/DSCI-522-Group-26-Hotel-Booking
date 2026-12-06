@@ -1,4 +1,4 @@
 model,accuracy,precision,recall,f1,roc_auc,average_precision
 Dummy (0.5),0.63,0.0,0.0,0.0,0.5,0.37
-Logistic Regression (0.5),0.826,0.809,0.696,0.748,0.907,0.865
-Logistic Regression (0.35),0.818,0.726,0.818,0.769,0.907,0.865
+Logistic Regression (0.5),0.826,0.808,0.697,0.748,0.907,0.865
+Logistic Regression (0.35),0.818,0.726,0.817,0.769,0.907,0.865

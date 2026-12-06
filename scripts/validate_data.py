@@ -1,10 +1,10 @@
-"""Stage 1 validation: check the raw hotel booking CSV (checklist items 1-8).
+"""Step 2: first-stage validation - check the raw hotel booking CSV (checklist items 1-8).
 
 Runs after download_data.py and before clean_split_data.py. Covers file format,
 column names, empty rows, missingness, data types, duplicates, outliers and
 category levels. Items 9-11 run on the training split in validate_data_stage_2.py.
 
-Usage: uv run python scripts/validate_data_stage_1.py --config config.yml
+Usage: uv run python scripts/validate_data.py --config config.yml
 """
 
 from pathlib import Path

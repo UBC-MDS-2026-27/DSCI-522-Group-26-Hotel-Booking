@@ -1,4 +1,4 @@
-"""Step 5: evaluate the fitted model once on the held-out test set.
+"""Step 7: evaluate the fitted model once on the held-out test set.
 
 Usage: uv run python scripts/evaluate_model.py --config config.yml
 """

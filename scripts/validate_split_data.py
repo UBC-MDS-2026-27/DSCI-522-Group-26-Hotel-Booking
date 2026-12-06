@@ -1,11 +1,11 @@
-"""Stage 2 validation: check the training split (checklist items 9-11).
+"""Step 5: second-stage validation - check the training split (checklist items 9-11).
 
 Runs after clean_split_data.py. Uses the training split only, so the held-out
 test set does not influence any data decisions. Covers the target distribution
 and anomalous target-feature and feature-feature associations.
 Items 1-8 run on the raw data in validate_data_stage_1.py.
 
-Usage: uv run python scripts/validate_data_stage_2.py --config config.yml
+Usage: uv run python scripts/validate_split_data.py --config config.yml
 """
 
 from itertools import combinations
