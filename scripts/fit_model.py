@@ -1,4 +1,4 @@
-"""Step 4: compare models by cross-validation, select one, choose a decision threshold, and fit the final model using the training set only. Fitted model is saved into results/models/hotel_cancellation_model.pkl
+"""Step 6: compare models by cross-validation, select one, choose a decision threshold, and fit the final model using the training set only. Fitted model is saved into results/models/hotel_cancellation_model.pkl
 
 Usage: uv run python scripts/fit_model.py --config config.yml
 """

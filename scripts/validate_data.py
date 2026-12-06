@@ -1,14 +1,10 @@
-"""
-Validate raw or processed hotel booking data against data-quality requirements.
+"""Step 2: first-stage validation - check the raw hotel booking CSV (checklist items 1-8).
 
-Milestone 3 purpose: check the data file format and apply the 11-item validation
-checklist, including schema, missing values, duplicates, categories, target
-distribution, and anomalous correlations before the data is used downstream.
-"""
+Runs after download_data.py and before clean_split_data.py. Covers file format,
+column names, empty rows, missingness, data types, duplicates, outliers and
+category levels. Items 9-11 run on the training split in validate_data_stage_2.py.
 
-"""Validate raw hotel data: checklist items 1, 2 and 5.
-
-The remaining basic checks will be added next.
+Usage: uv run python scripts/validate_data.py --config config.yml
 """
 
 from pathlib import Path
@@ -61,6 +57,28 @@ EXPECTED_TYPES = {
     **dict.fromkeys(FLOAT_COLUMNS, "float64"),
     **dict.fromkeys(INTEGER_COLUMNS, "int64"),
 }
+
+# Item 7: values outside these bounds are impossible or extremely unlikely.
+# Bounds are generous enough.
+POSSIBLE_RANGES = {
+    "lead_time": (0, 1000),                      
+    "arrival_date_year": (2015, 2017),           
+    "arrival_date_week_number": (1, 53),
+    "arrival_date_day_of_month": (1, 31),
+    "stays_in_weekend_nights": (0, 20),          
+    "stays_in_week_nights": (0, 51),            
+    "adults": (0, 56),                         
+    "children": (0, 11),                        
+    "babies": (0, 11),                          
+    "previous_cancellations": (0, 27),         
+    "previous_bookings_not_canceled": (0, 73), 
+    "booking_changes": (0, 22),                 
+    "days_in_waiting_list": (0, 392),          
+    "required_car_parking_spaces": (0, 10),      
+    "total_of_special_requests": (0, 6)}
+
+# Item 7: a nightly rate outside this range is implausible, reported as a warning
+PLAUSIBLE_ADR = (0, 1000)
 
 
 @click.command()
@@ -200,12 +218,9 @@ def main(config, input_path, output_path):
         duplicate_count = int(df.duplicated().sum())
         click.echo(
             f"WARNING - Item 6: {duplicate_count:,} duplicate observations "
-            "after the first occurrence. Rows are preserved; duplicate "
-            "handling must be agreed on before changing the analysis.",
+            "after the first occurrence. Rows are preserved.",
             err=True,
         )
-
-
 
 
     # Item 5: check every column against its expected raw-data type.
@@ -338,7 +353,54 @@ def main(config, input_path, output_path):
                 "expected integral identifiers with multiple levels."
             ) from exc
 
-        # Save results only after all blocking checks have passed.
+    click.echo("PASS - Item 8: category levels.")
+
+    # Item 7a: no impossible values (blocking).
+    range_check = pb.Validate(data=df)
+    for column, (low, high) in POSSIBLE_RANGES.items():
+        range_check = range_check.col_vals_between(
+            columns=column,
+            left=low,
+            right=high,
+            # Missing values were checked separately in item 4.
+            na_pass=True,
+        )
+    range_check = range_check.interrogate()
+
+    try:
+        range_check.assert_passing()
+    except AssertionError as exc:
+        out_of_range = [
+            f"{column}: {(~df[column].between(low, high) & df[column].notna()).sum()} "
+            f"value(s) outside [{low}, {high}]"
+            for column, (low, high) in POSSIBLE_RANGES.items()
+            if (~df[column].between(low, high) & df[column].notna()).any()
+        ]
+        raise click.ClickException(
+            "Item 7 failed: " + "; ".join(out_of_range)
+        ) from exc
+
+    click.echo("PASS - Item 7: no impossible values.")
+
+    # Item 7b: implausible values (warning only).
+    adr_low, adr_high = PLAUSIBLE_ADR
+    implausible = {
+        f"adr outside [{adr_low}, {adr_high}]":
+            int((~df["adr"].between(adr_low, adr_high)).sum()),
+        "bookings with no guests":
+            int((df[["adults", "children", "babies"]].fillna(0).sum(axis=1) == 0).sum())}
+    implausible = {label: count for label, count in implausible.items() if count}
+
+    if implausible:
+        click.echo(
+            "WARNING - Item 7: "
+            + "; ".join(f"{count:,} {label}" for label, count in implausible.items())
+            + ". Rows are preserved.",
+            err=True)
+    else:
+        click.echo("PASS - Item 7: no implausible values.")
+
+    # Save results only after all blocking checks have passed.
     duplicate_count = int(df.duplicated().sum())
 
     validation_results = pd.DataFrame([
@@ -385,6 +447,19 @@ def main(config, input_path, output_path):
             ),
         },
         {
+            "item": 7,
+            "check": "No outlier or anomalous values",
+            "status": "WARNING" if implausible else "PASS",
+            "details": (
+                "No impossible values. "
+                + (
+                    "Implausible (preserved): "
+                    + "; ".join(f"{count:,} {label}" for label, count in implausible.items())
+                    if implausible else "No implausible values."
+                )
+            ),
+        },
+        {
             "item": 8,
             "check": "Correct category levels",
             "status": "PASS",
@@ -401,7 +476,6 @@ def main(config, input_path, output_path):
     validation_results.to_csv(report_path, index=False)
 
     click.echo(f"Validation results saved to {report_path}")
-
 
 
 

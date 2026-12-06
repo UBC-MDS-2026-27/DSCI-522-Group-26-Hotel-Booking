@@ -1,4 +1,4 @@
-"""Step 2: clean and validate the raw data, then make a stratified train/test split and save the train, test splits in data/processed
+"""Step 3: clean raw data, then make a stratified train/test split and save the train, test splits in data/processed
 
 Usage: uv run python scripts/clean_split_data.py --config config.yml
 """

@@ -67,8 +67,8 @@ We report accuracy, precision, recall, F1, ROC-AUC and average precision (AP), b
 
 Before cleaning and splitting, `validate_data.py` checks the original
 CSV for file format, column names, empty observations, missingness,
-column types, duplicates, and categorical levels. These correspond
-to checklist items 1–6 and 8.
+column types, duplicates, outlier values, and categorical levels. These
+correspond to checklist items 1–8.
 
 Missingness limits are 0.1% for children, 1% for country, 15% for agent,
 and 96% for company. All other columns must be complete. These limits
@@ -87,6 +87,20 @@ the report does not rerun the checks.
 
 ```{python}
 pd.read_csv(TABLES / "basic_validation_results.csv")
+```
+
+### Training split checks
+
+After splitting, `validate_split_data.py` checks the training partition
+only, so the held-out test set does not influence data decisions. It
+confirms that the cancellation rate is within the expected range (item 9)
+and that no feature is anomalously associated with the target, which
+would suggest leakage (item 10), or with another feature (item 11).
+Associations use absolute Pearson correlation for numeric pairs and
+Cramér's V otherwise.
+
+```{python}
+pd.read_csv(TABLES / "split_validation_results.csv")
 ```
 
 
