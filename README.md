@@ -198,7 +198,7 @@ uv run python scripts/clean_split_data.py --config config.yml &&
 uv run python scripts/exploratory_analysis.py --config config.yml &&
 uv run python scripts/validate_split_data.py &&
 uv run python scripts/fit_model.py --config config.yml &&
-uv run python scripts/evaluate_model.py --config config.yml &&
+uv run python scripts/evaluate_model.py --config config.yml
 '
 ```
 
