@@ -8,30 +8,26 @@ Items 1-8 run on the raw data in validate_data_stage_1.py.
 Usage: uv run python scripts/validate_split_data.py --config config.yml
 """
 
+import os
 from itertools import combinations
 from pathlib import Path
+import sys
 
 import click
 import pandas as pd
 import pointblank as pb
 import yaml
-from pandas.api.types import is_numeric_dtype
-from scipy.stats.contingency import association
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.association_strength import association_strength
 
 
 # Item 9: expected share of cancelled bookings.
 TARGET_RATE_RANGE = (0.30, 0.45)
 
-# Items 10 and 11: coorelation thresholds for anomalous associations.
+# Items 10 and 11: correlation thresholds for anomalous associations.
 TARGET_ASSOCIATION_LIMIT = 0.9
 FEATURE_ASSOCIATION_LIMIT = 0.95
-
-
-def association_strength(x: pd.Series, y: pd.Series) -> float:
-    """Absolute Pearson r for two numeric columns, otherwise Cramer's V."""
-    if is_numeric_dtype(x) and is_numeric_dtype(y):
-        return abs(x.corr(y))
-    return association(pd.crosstab(x, y), method="cramer")
 
 
 @click.command()

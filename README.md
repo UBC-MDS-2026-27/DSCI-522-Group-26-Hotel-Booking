@@ -101,6 +101,11 @@ These metrics are from the currently saved result tables and may change if the a
 │   ├── exploratory_analysis.py
 │   ├── fit_model.py
 │   └── evaluate_model.py
+├── src/
+│   └── association_strength.py
+├── tests/
+│   └── test_association_strength.py
+├── Makefile
 ├── Dockerfile
 ├── docker-compose.yml
 ├── .python-version
@@ -138,6 +143,31 @@ cd DSCI-522-Group-26-Hotel-Booking
 ```
 
 Run all remaining commands from this repository directory.
+
+### Run the Makefile workflow
+
+After preparing the Docker environment, run the entire pipeline and publish
+the rendered report with one command:
+
+```bash
+docker compose run --rm analysis-env make all
+```
+
+The pipeline reruns only targets whose input files or scripts are newer than
+their outputs. Start again from a clean analysis state with:
+
+```bash
+docker compose run --rm analysis-env make clean
+```
+
+This removes downloaded data, generated results, and rendered report files
+but preserves `docs/`, which GitHub Pages uses.
+
+Run the automated tests with:
+
+```bash
+docker compose run --rm analysis-env make test
+```
 
 ### Prepare the mounted configuration files
 
