@@ -8,25 +8,8 @@ from pathlib import Path
 import click
 import pandas as pd
 import yaml
-from sklearn.metrics import (
-    accuracy_score,
-    average_precision_score,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
 
-
-def evaluate(model, X, y, threshold=0.5):
-    proba = model.predict_proba(X)[:, 1]
-    pred = (proba >= threshold).astype(int)
-    return {"accuracy": accuracy_score(y, pred),
-            "precision": precision_score(y, pred, zero_division=0),
-            "recall": recall_score(y, pred),
-            "f1": f1_score(y, pred, zero_division=0),
-            "roc_auc": roc_auc_score(y, proba),
-            "average_precision": average_precision_score(y, proba)}
+from src.evaluate import evaluate
 
 
 @click.command()

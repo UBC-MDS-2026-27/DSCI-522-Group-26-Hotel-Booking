@@ -1,6 +1,20 @@
-# Run the complete analysis and publish the rendered HTML report.
+# Let Python import from the repo root (so `from src... import` works)
+export PYTHONPATH := $(CURDIR)
+
+REPORT_DEPS := analysis/main_analysis.qmd config.yml \
+	$(addprefix results/tables/, \
+		basic_validation_results.csv split_validation_results.csv \
+		cancellation_balance.csv cancellation_by_lead_time.csv \
+		cancellation_by_deposit_type.csv cancellation_by_hotel_month.csv \
+		cv_results.csv model_info.csv threshold_results.csv test_results.csv) \
+	$(addprefix results/figures/, \
+		cancellation_balance.png cancellation_by_lead_time.png \
+		cancellation_by_deposit_type.png cancellation_by_hotel_month.png \
+		cv_performance.png threshold_tradeoff.png)
+
+# Run the complete analysis, publish the HTML report and render the PDF.
 .PHONY: all
-all: publish
+all: publish pdf
 
 # Run the test suite without regenerating analysis artifacts.
 .PHONY: test
@@ -16,6 +30,9 @@ clean:
 # Copy the Quarto HTML report to GitHub Pages only when it has changed.
 .PHONY: publish
 publish: docs/index.html
+
+.PHONY: pdf
+pdf: analysis/main_analysis.pdf
 
 docs/index.html: analysis/main_analysis.html
 	mkdir -p docs
@@ -63,22 +80,8 @@ results/tables/test_results.csv: data/processed/hotel_bookings_test.csv results/
 	uv run python scripts/evaluate_model.py --config config.yml
 
 # Render the report after every source, result, figure, or table it uses changes.
-analysis/main_analysis.html: analysis/main_analysis.qmd \
-config.yml \
-results/tables/basic_validation_results.csv \
-results/tables/split_validation_results.csv \
-results/tables/cancellation_balance.csv \
-results/tables/cancellation_by_lead_time.csv \
-results/tables/cancellation_by_deposit_type.csv \
-results/tables/cancellation_by_hotel_month.csv \
-results/tables/cv_results.csv \
-results/tables/model_info.csv \
-results/tables/threshold_results.csv \
-results/tables/test_results.csv \
-results/figures/cancellation_balance.png \
-results/figures/cancellation_by_lead_time.png \
-results/figures/cancellation_by_deposit_type.png \
-results/figures/cancellation_by_hotel_month.png \
-results/figures/cv_performance.png \
-results/figures/threshold_tradeoff.png
+analysis/main_analysis.html: $(REPORT_DEPS)
 	uv run quarto render analysis/main_analysis.qmd --to html
+
+analysis/main_analysis.pdf: $(REPORT_DEPS)
+	uv run quarto render analysis/main_analysis.qmd --to pdf
