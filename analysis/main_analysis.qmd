@@ -1,6 +1,21 @@
 ---
 title: "Predicting Hotel Booking Cancellations"
-author: Trung Nghia Vo, Misha Shen, Nathan Li, Anushka Seth 
+author:
+  - name: Trung Nghia Vo
+    affiliations:
+      - ref: ubc-mds
+  - name: Misha Shen
+    affiliations:
+      - ref: ubc-mds
+  - name: Nathan Li
+    affiliations:
+      - ref: ubc-mds
+  - name: Anushka Seth
+    affiliations:
+      - ref: ubc-mds
+affiliations:
+  - id: ubc-mds
+    name: University of British Columbia, Master of Data Science
 date: 2026-12-05
 format:
   html:
@@ -22,6 +37,7 @@ if ROOT.name == "analysis":
 
 cfg = yaml.safe_load((ROOT / "config.yml").read_text())
 TABLES = ROOT / cfg["results"]["tables"]
+CONFUSION = pd.read_csv(TABLES / "confusion_matrices.csv")
 ```
 
 # Summary
@@ -217,6 +233,39 @@ At the default threshold of 0.5, logistic regression has a precision of 0.806 bu
 
 ## Test set performance
 Table 3 shows the final results on the held-out test set. At the default threshold, the test results closely match the cross-validation estimates (AP 0.865 vs. 0.868, ROC-AUC 0.907 vs. 0.908, F1 0.748 vs. 0.750), so the model does not appear to be overfitted. With the threshold of 0.35 chosen on training data, the test set shows the same pattern: recall rises from 0.697 to 0.817 and F1 from 0.748 to 0.769, while precision falls from 0.808 to 0.726 and accuracy falls slightly from 0.826 to 0.818. AP and ROC-AUC are unchanged because they do not depend on the threshold.
+
+### Booking counts at two decision thresholds
+
+@tbl-confusion-matrices compares the same held-out bookings at thresholds 0.35
+and 0.50. A positive prediction flags a booking as likely to cancel. True
+positives are cancellations correctly flagged; false positives are bookings
+flagged that did not cancel. False negatives are missed cancellations, and true
+negatives are bookings correctly predicted not to cancel. Each row accounts
+for all `{python} int(CONFUSION.iloc[0, 1:].sum())` test bookings.
+
+```{python}
+#| label: tbl-confusion-matrices
+#| tbl-cap: "Held-out booking counts at decision thresholds 0.35 and 0.50."
+#| echo: false
+CONFUSION.rename(columns={
+    "threshold": "Threshold",
+    "true_negatives": "True negatives (TN)",
+    "false_positives": "False positives (FP)",
+    "false_negatives": "False negatives (FN)",
+    "true_positives": "True positives (TP)",
+}).set_index("Threshold").style.format("{:,.0f}").format_index("{:.2f}")
+```
+
+At 0.35, the hotel would flag
+`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.35), ["true_positives", "false_positives"]].sum(axis=1).iloc[0])`
+bookings and miss
+`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.35), "false_negatives"].iloc[0])`
+cancellations. At 0.50, it would flag
+`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.50), ["true_positives", "false_positives"]].sum(axis=1).iloc[0])`
+bookings and miss
+`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.50), "false_negatives"].iloc[0])`
+cancellations. These counts describe the operational trade-off; the model and
+its selected threshold are still determined using training data only.
 
 ## Best model
 
