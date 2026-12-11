@@ -41,7 +41,7 @@ data/raw/hotel_bookings.csv: scripts/download_data.py config.yml
 	uv run python scripts/download_data.py --config config.yml
 
 # Check the raw data before cleaning or splitting it.
-results/tables/basic_validation_results.csv: data/raw/hotel_bookings.csv scripts/validate_data.py config.yml
+results/tables/basic_validation_results.csv: data/raw/hotel_bookings.csv scripts/validate_data.py src/check_missingness.py config.yml
 	uv run python scripts/validate_data.py --config config.yml
 
 # Create reproducible, stratified training and test partitions.
