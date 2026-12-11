@@ -15,6 +15,7 @@ results:
 split:
   target: is_canceled
   test_size: 0.2
+  target_rate_range: [0.25, 0.30]
   drop_columns:
     - reservation_status
     - reservation_status_date
@@ -29,6 +30,7 @@ model:
   cv_folds: 5
   max_iter: 1000
   selection_metric: average_precision
+  one_hot_min_frequency: 0.01
   threshold_min: 0.20
   threshold_max: 0.80
   threshold_step: 0.05

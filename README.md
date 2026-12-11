@@ -24,7 +24,7 @@ The workflow uses the Hotel Booking Demand dataset, which contains 119,390 booki
 - `1`: the booking was cancelled
 - `0`: the booking was not cancelled
 
-There are 44,224 cancelled bookings (37.0%) and 75,166 bookings that were not cancelled (63.0%). Because the target classes are not evenly balanced, the project emphasizes average precision, recall, and F1 rather than accuracy alone.
+In the original source, 44,224 bookings were cancelled (37.0%) and 75,166 were not (63.0%). Because the target classes are not evenly balanced, the project emphasizes average precision, recall, and F1 rather than accuracy alone.
 
 ## Analysis
 
@@ -41,17 +41,15 @@ The report also visualizes cross-validation model scores and the precision-recal
 
 ### Data preparation and modeling
 
-The analysis removes `reservation_status` and `reservation_status_date`, which reveal the booking outcome, and `assigned_room_type`, `booking_changes`, and `days_in_waiting_list`, which are not available at booking time. The remaining predictors are prepared using median imputation and standardization for numeric features, and missing-value handling and one-hot encoding for categorical features. Missing `agent` and `company` IDs are represented as `-1` and treated as categorical values.
+The analysis removes `reservation_status` and `reservation_status_date`, which reveal the booking outcome, and `assigned_room_type`, `booking_changes`, and `days_in_waiting_list`, which are not available at booking time. Exact duplicate source rows are removed before the split. The remaining predictors are prepared using median imputation and standardization for numeric features, and missing-value handling and one-hot encoding for categorical features. Categorical levels represented in less than 1% of the training fold are grouped as infrequent. Missing `agent` and `company` IDs are represented as `-1` and treated as categorical values.
 
-The data is split into training and test partitions using an 80/20 stratified split with random seed 42. A majority-class dummy classifier is compared with logistic regression using five-fold cross-validation on the training data. Average precision is used for model selection. The decision threshold is selected by maximizing F1 on out-of-fold training predictions; the test set is held out for final evaluation.
+The data is split into training and test partitions using an 80/20 stratified split with random seed 42. The post-deduplication cancellation-rate validation range is 25–30%, configured in `config.yml`; the raw-source rate is higher because duplicate rows are unevenly distributed across classes. A majority-class dummy classifier is compared with logistic regression using five-fold cross-validation on the training data. Average precision is used for model selection. The decision threshold is selected by maximizing F1 on out-of-fold training predictions; the test set is held out for final evaluation.
 
 `clean_split_data.py` saves separate training and test CSVs. During cross-validation and model fitting, preprocessing is learned inside the scikit-learn pipeline; the exported split files are not preprocessed in advance.
 
 ### Reported results
 
-The current saved results report logistic regression cross-validation average precision of 0.868, ROC-AUC of 0.908, and F1 of 0.750. The threshold selected using training predictions is 0.35. On the held-out test set, this threshold gives recall of 0.818 and F1 of 0.770; at 0.5, test recall is 0.697 and F1 is 0.749. Lowering the threshold catches more cancellations but also produces more false alarms.
-
-These metrics are from the currently saved result tables and may change if the analysis or data changes.
+The evaluation reports cross-validation and held-out test metrics, plus the selected decision threshold. See the current [test results CSV](results/tables/test_results.csv) and [model information CSV](results/tables/model_info.csv) for scores from the latest pipeline run. Lowering the threshold generally catches more cancellations but also produces more false alarms.
 
 ## Repository contents
 
@@ -313,7 +311,7 @@ recorded in `uv.lock`.
 
 - The analysis compares only a dummy classifier and logistic regression; other models may perform better.
 - The F1-based threshold assumes precision and recall are equally important, rather than using hotel-specific business costs.
-- Duplicate records may occur in both the training and test sets, which could make evaluation scores optimistic.
+- Exact duplicate source rows are removed before splitting. The random split may still not represent performance on future bookings or at other hotels.
 - The dataset covers two hotels and a limited time period. A random split may not represent performance on future bookings or at other hotels.
 
 ## Licenses

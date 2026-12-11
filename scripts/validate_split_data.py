@@ -22,9 +22,6 @@ from src.association_strength import association_strength
 from src.pairwise_associations import pairwise_associations
 
 
-# Item 9: expected share of cancelled bookings.
-TARGET_RATE_RANGE = (0.30, 0.45)
-
 # Items 10 and 11: correlation thresholds for anomalous associations.
 TARGET_ASSOCIATION_LIMIT = 0.9
 FEATURE_ASSOCIATION_LIMIT = 0.95
@@ -62,8 +59,8 @@ def main(config, input_path, output_path):
     )
     feature_columns = [column for column in train if column != target]
 
-    # Item 9: target has the expected class balance.
-    rate_low, rate_high = TARGET_RATE_RANGE
+    # Item 9: target has the expected post-deduplication class balance.
+    rate_low, rate_high = split["target_rate_range"]
     target_rate = train[target].mean()
 
     target_check = (

@@ -25,3 +25,26 @@
   aligned the tree with the current evaluation files.
   Evidence: [support instructions](CONTRIBUTING.md#seeking-support) and
   [repository contents](README.md#repository-contents).
+
+
+## Peer review: @vcRichard — addressed by Trung Nghia Vo
+
+[Original review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/28#issuecomment-7530600070).
+
+- **Duplicate leakage across splits:** Removed exact duplicate source rows
+  before creating the stratified train/test split, and updated the validation
+  output to clarify that they are excluded from modeling. Updated the
+  post-deduplication target-rate validation range to 25–30%. Evidence:
+  [split script](scripts/clean_split_data.py),
+  [validation script](scripts/validate_data.py),
+  [split-validation script](scripts/validate_split_data.py),
+  [configuration](config.yml), and
+  [duplicate-removal test](tests/test_clean_split_data.py).
+- **High-cardinality categorical features:** Grouped categorical levels
+  occurring in less than 1% of a training fold with
+  `OneHotEncoder.min_frequency`, configurable through `config.yml`. Evidence:
+  [model-fitting script](scripts/fit_model.py) and [configuration](config.yml).
+- **Hard-coded metric drift:** Replaced manually typed README metrics with
+  links to the generated result tables. The report now reads and formats model
+  scores from those CSVs inline. Evidence: [README](README.md) and
+  [report source](analysis/main_analysis.qmd).
