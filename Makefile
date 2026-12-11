@@ -6,7 +6,8 @@ REPORT_DEPS := analysis/main_analysis.qmd config.yml \
 		basic_validation_results.csv split_validation_results.csv \
 		cancellation_balance.csv cancellation_by_lead_time.csv \
 		cancellation_by_deposit_type.csv cancellation_by_hotel_month.csv \
-		cv_results.csv model_info.csv threshold_results.csv test_results.csv) \
+		cv_results.csv model_info.csv threshold_results.csv test_results.csv \
+		confusion_matrices.csv) \
 	$(addprefix results/figures/, \
 		cancellation_balance.png cancellation_by_lead_time.png \
 		cancellation_by_deposit_type.png cancellation_by_hotel_month.png \
@@ -73,7 +74,7 @@ results/figures/threshold_tradeoff.png: data/processed/hotel_bookings_train.csv 
 	uv run python scripts/fit_model.py --config config.yml
 
 # Evaluate the fitted model once on the held-out test set.
-results/tables/test_results.csv: data/processed/hotel_bookings_test.csv results/models/hotel_cancellation_model.pkl scripts/evaluate_model.py config.yml
+results/tables/test_results.csv results/tables/confusion_matrices.csv &: data/processed/hotel_bookings_test.csv results/models/hotel_cancellation_model.pkl scripts/evaluate_model.py src/evaluate.py config.yml
 	uv run python scripts/evaluate_model.py --config config.yml
 
 # Render the report after every source, result, figure, or table it uses changes.

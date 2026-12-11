@@ -10,3 +10,6 @@ analysis/*_files/
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Generated confusion-matrix counts; reproduced by the evaluation script.
+/results/tables/confusion_matrices.csv

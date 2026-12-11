@@ -11,10 +11,11 @@ By participating, you agree to follow this project's Code of Conduct (see `CODE_
 1. [Ways to contribute](#ways-to-contribute)
 2. [Reporting a bug](#reporting-a-bug)
 3. [Suggesting a change or new feature](#suggesting-a-change-or-new-feature)
-4. [Submitting your work](#submitting-your-work)
-5. [Project conventions](#project-conventions)
-6. [AI policy](#ai-policy)
-7. [Attribution](#attribution)
+4. [Seeking support](#seeking-support)
+5. [Submitting your work](#submitting-your-work)
+6. [Project conventions](#project-conventions)
+7. [AI policy](#ai-policy)
+8. [Attribution](#attribution)
 
 ## Ways to contribute
 
@@ -49,6 +50,18 @@ Please do not include Kaggle credentials, API tokens, or other private informati
    - How it relates to the project goal (predicting booking cancellations).
    - Any alternatives you considered.
 3. Wait for feedback from a maintainer before starting large pieces of work. This avoids duplicated effort and makes it more likely your pull request will be accepted. Small fixes (typos, broken links, minor wording) do not need a prior issue.
+
+## Seeking support
+
+For questions about setup, running the pipeline, or understanding the saved
+outputs, search the repository's
+[open and closed issues](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-26-Hotel-Booking/issues)
+first. If your question has not been answered, open a new issue with a
+descriptive title beginning with `Question:`. Describe what you are trying to
+do, the command you ran, your operating system, and any relevant output.
+Maintainers can then help in the issue thread. For reproducible errors, follow
+the [Reporting a bug](#reporting-a-bug) instructions instead. Do not include
+passwords, tokens, SSH private keys, or other private information.
 
 ## Submitting your work
 
