@@ -9,6 +9,12 @@ Usage: uv run python scripts/validate_data.py --config config.yml
 
 from pathlib import Path
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.check_missingness import check_missingness
+
 import click
 import pandas as pd
 import pointblank as pb
@@ -172,35 +178,19 @@ def main(config, input_path, output_path):
         "company": 0.96,
     }
 
-    missing_check = (
-        pb.Validate(data=df)
-        .specially(
-            expr=lambda data: [
-                all(
-                    data[column].isna().mean()
-                    <= missing_limits.get(column, 0.0)
-                    for column in EXPECTED_TYPES
-                )
-            ],
-            brief="Every column is within its missingness limit.",
-        )
-        .interrogate()
-    )
+    exceeded = check_missingness(df, missing_limits)
 
-    try:
-        missing_check.assert_passing()
-    except AssertionError as exc:
-        exceeded = [
+    if exceeded:
+        details = [
             (
-                f"{column}: {df[column].isna().mean():.3%} missing "
+                f"{column}: {proportion:.3%} missing "
                 f"(limit {missing_limits.get(column, 0.0):.3%})"
             )
-            for column in EXPECTED_TYPES
-            if df[column].isna().mean() > missing_limits.get(column, 0.0)
+            for column, proportion in exceeded.items()
         ]
         raise click.ClickException(
-            "Item 4 failed: " + "; ".join(exceeded)
-        ) from exc
+            "Item 4 failed: " + "; ".join(details)
+        )
 
     click.echo("PASS - Item 4: missingness thresholds.")
 
