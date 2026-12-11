@@ -4,6 +4,6 @@ item,check,status,details
 3,No empty observations,PASS,Dataset is non-empty; no entirely empty rows.
 4,Missingness within thresholds,PASS,"Limits: children 0.1%, country 1%, agent 15%, company 96%; all other columns 0%."
 5,Correct column data types,PASS,All original column types matched.
-6,No duplicate observations,WARNING,"31,994 duplicate rows after the first occurrence; observations preserved."
+6,No duplicate observations,WARNING,"31,994 duplicate rows after the first occurrence; removed before the train/test split."
 7,No outlier or anomalous values,WARNING,"No impossible values. Implausible (preserved): 2 adr outside [0, 1000]; 180 bookings with no guests"
 8,Correct category levels,PASS,Allowed labels and multiple levels checked.
