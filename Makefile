@@ -14,7 +14,7 @@ REPORT_DEPS := analysis/main_analysis.qmd config.yml \
 
 # Run the complete analysis, publish the HTML report and render the PDF.
 .PHONY: all
-all: publish pdf
+all: publish
 
 # Run the test suite without regenerating analysis artifacts.
 .PHONY: test
@@ -30,9 +30,6 @@ clean:
 # Copy the Quarto HTML report to GitHub Pages only when it has changed.
 .PHONY: publish
 publish: docs/index.html
-
-.PHONY: pdf
-pdf: analysis/main_analysis.pdf
 
 docs/index.html: analysis/main_analysis.html
 	mkdir -p docs
@@ -82,6 +79,3 @@ results/tables/test_results.csv: data/processed/hotel_bookings_test.csv results/
 # Render the report after every source, result, figure, or table it uses changes.
 analysis/main_analysis.html: $(REPORT_DEPS)
 	uv run quarto render analysis/main_analysis.qmd --to html
-
-analysis/main_analysis.pdf: $(REPORT_DEPS)
-	uv run quarto render analysis/main_analysis.qmd --to pdf
