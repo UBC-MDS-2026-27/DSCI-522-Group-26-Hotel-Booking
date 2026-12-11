@@ -62,7 +62,10 @@ def main(config_path, input_path, output_path, figures_dir, tables_dir, seed):
                                    StandardScaler()), numeric),
          ("categorical", make_pipeline(
              SimpleImputer(strategy="constant", fill_value="Unknown"),
-             OneHotEncoder(handle_unknown="ignore")), categorical)],
+             OneHotEncoder(
+                 handle_unknown="ignore",
+                 min_frequency=params["one_hot_min_frequency"],
+             )), categorical)],
         sparse_threshold=1.0)
     models = {
         "Dummy (majority class)": make_pipeline(

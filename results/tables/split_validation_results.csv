@@ -1,4 +1,4 @@
 item,check,status,details
-9,Target follows expected distribution,PASS,Training is_canceled rate 37.0%; expected 30% to 45%.
-10,No anomalous target-feature correlations,PASS,All below 0.9; strongest deposit_type 0.48.
+9,Target follows expected distribution,PASS,Training is_canceled rate 27.5%; expected 25% to 30%.
+10,No anomalous target-feature correlations,PASS,All below 0.9; strongest agent 0.29.
 11,No anomalous feature-feature correlations,PASS,All below 0.95; strongest arrival_date_month vs arrival_date_week_number 0.94.

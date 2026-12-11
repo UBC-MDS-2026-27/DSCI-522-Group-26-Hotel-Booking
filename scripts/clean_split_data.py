@@ -28,6 +28,13 @@ def main(config_path, input_path, train_output, test_output, seed):
 
     df = pd.read_csv(input_path or cfg["data"]["raw"])
 
+    duplicate_count = int(df.duplicated().sum())
+    if duplicate_count:
+        df = df.drop_duplicates()
+        click.echo(
+            f"Removed {duplicate_count:,} duplicate observations before splitting."
+        )
+
     # Clean
     df = df.drop(columns=split["drop_columns"])
     for col in split["id_columns"]:

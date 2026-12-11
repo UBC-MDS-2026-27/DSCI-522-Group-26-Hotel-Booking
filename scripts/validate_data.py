@@ -208,7 +208,7 @@ def main(config, input_path, output_path):
         duplicate_count = int(df.duplicated().sum())
         click.echo(
             f"WARNING - Item 6: {duplicate_count:,} duplicate observations "
-            "after the first occurrence. Rows are preserved.",
+            "after the first occurrence. The split step removes these rows.",
             err=True,
         )
 
@@ -433,7 +433,7 @@ def main(config, input_path, output_path):
             "status": "WARNING" if duplicate_count else "PASS",
             "details": (
                 f"{duplicate_count:,} duplicate rows after the first "
-                "occurrence; observations preserved."
+                "occurrence; removed before the train/test split."
             ),
         },
         {
