@@ -9,7 +9,6 @@ Usage: uv run python scripts/validate_split_data.py --config config.yml
 """
 
 import os
-from itertools import combinations
 from pathlib import Path
 import sys
 
@@ -20,6 +19,7 @@ import yaml
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.association_strength import association_strength
+from src.pairwise_associations import pairwise_associations
 
 
 # Item 9: expected share of cancelled bookings.
@@ -124,20 +124,14 @@ def main(config, input_path, output_path):
     )
 
     # Item 11: no two features are too high of a correlation.
-    pair_strength = {
-        (a, b): association_strength(train[a], train[b])
-        for a, b in combinations(feature_columns, 2)
-    }
-    redundant = {
-        pair: strength
-        for pair, strength in pair_strength.items()
-        if strength > FEATURE_ASSOCIATION_LIMIT
-    }
+    pairs = pairwise_associations(train, feature_columns)
+    redundant = pairs[pairs["strength"] > FEATURE_ASSOCIATION_LIMIT]
+    strongest_pair = pairs.iloc[0]
 
     feature_corr_check = (
         pb.Validate(data=train)
         .specially(
-            expr=lambda data: [not redundant],
+            expr=lambda data: [redundant.empty],
             brief="No pair of features is anomalously associated.",
         )
         .interrogate()
@@ -148,14 +142,16 @@ def main(config, input_path, output_path):
     except AssertionError as exc:
         raise click.ClickException(
             "Item 11 failed (near-duplicate features): "
-            + "; ".join(f"{a} vs {b} {value:.2f}" for (a, b), value in redundant.items())
+            + "; ".join(
+                f"{r.feature_a} vs {r.feature_b} {r.strength:.2f}"
+                for r in redundant.itertuples()
+            )
         ) from exc
 
-    strongest_pair = max(pair_strength, key=pair_strength.get)
     click.echo(
         "PASS - Item 11: no anomalous feature associations "
-        f"(strongest: {' vs '.join(strongest_pair)} "
-        f"{pair_strength[strongest_pair]:.2f})."
+        f"(strongest: {strongest_pair.feature_a} vs {strongest_pair.feature_b} "
+        f"{strongest_pair.strength:.2f})."
     )
 
     # Save results only after all blocking checks have passed.
@@ -184,7 +180,8 @@ def main(config, input_path, output_path):
             "status": "PASS",
             "details": (
                 f"All below {FEATURE_ASSOCIATION_LIMIT}; strongest "
-                f"{' vs '.join(strongest_pair)} {pair_strength[strongest_pair]:.2f}."
+                f"{strongest_pair.feature_a} vs {strongest_pair.feature_b} "
+                f"{strongest_pair.strength:.2f}."
             ),
         },
     ])
