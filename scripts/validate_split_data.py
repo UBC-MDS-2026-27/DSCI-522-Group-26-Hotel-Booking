@@ -20,6 +20,7 @@ import yaml
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.association_strength import association_strength
+from src.pairwise_associations import pairwise_associations
 
 
 # Item 9: expected share of cancelled bookings.
@@ -124,15 +125,9 @@ def main(config, input_path, output_path):
     )
 
     # Item 11: no two features are too high of a correlation.
-    pair_strength = {
-        (a, b): association_strength(train[a], train[b])
-        for a, b in combinations(feature_columns, 2)
-    }
-    redundant = {
-        pair: strength
-        for pair, strength in pair_strength.items()
-        if strength > FEATURE_ASSOCIATION_LIMIT
-    }
+    pairs = pairwise_associations(train, feature_columns)
+    redundant = pairs[pairs["strength"] > FEATURE_ASSOCIATION_LIMIT]
+    strongest_pair = pairs.iloc[0]
 
     feature_corr_check = (
         pb.Validate(data=train)

@@ -61,7 +61,7 @@ results/figures/cancellation_by_hotel_month.png: data/processed/hotel_bookings_t
 	uv run python scripts/exploratory_analysis.py --config config.yml
 
 # Validate only the training partition for target and feature anomalies.
-results/tables/split_validation_results.csv: data/processed/hotel_bookings_train.csv scripts/validate_split_data.py config.yml
+results/tables/split_validation_results.csv: data/processed/hotel_bookings_train.csv scripts/validate_split_data.py src/pairwise_associations.py src/association_strength.py config.yml
 	uv run python scripts/validate_split_data.py --config config.yml
 
 # Compare models, select the threshold, and fit the final model.
