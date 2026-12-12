@@ -1,7 +1,9 @@
 # Let Python import from the repo root (so `from src... import` works)
 export PYTHONPATH := $(CURDIR)
 
-REPORT_DEPS := analysis/main_analysis.qmd config.yml \
+REPORT_DEPS := analysis/main_analysis.qmd analysis/references.bib config.yml \
+	data/raw/hotel_bookings.csv \
+	data/processed/hotel_bookings_train.csv data/processed/hotel_bookings_test.csv \
 	$(addprefix results/tables/, \
 		basic_validation_results.csv split_validation_results.csv \
 		cancellation_balance.csv cancellation_by_lead_time.csv \
