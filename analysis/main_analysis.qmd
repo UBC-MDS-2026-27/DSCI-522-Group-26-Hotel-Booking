@@ -16,7 +16,7 @@ author:
 affiliations:
   - id: ubc-mds
     name: University of British Columbia, Master of Data Science
-date: 2026-12-05
+date: 2026-12-12
 bibliography: references.bib
 link-citations: true
 execute:
@@ -101,31 +101,9 @@ The deduplicated data were split into `{python} f"{1 - cfg['split']['test_size']
 
 ## Data validation
 
-### Raw-data checks
-
 Before cleaning and splitting, the raw CSV was checked for file format, column names, empty observations, missingness, data types, duplicates, outliers, and categorical levels. Missingness limits were 0.1% for children, 1% for country, 15% for agent, and 96% for company; all other columns were required to be complete. These ceilings allow a small margin above missingness in the original source. Non-missing category labels must match the allowed labels, and categorical columns must have multiple observed levels.
 
-Failures in blocking checks stop the pipeline. Duplicates and implausible values produce warnings; exact duplicate source rows are subsequently removed before the train/test split. @tbl-basic-validation summarizes the saved checks, including the warnings. The report reads their outputs rather than rerunning validation.
-
-```{python}
-#| label: tbl-basic-validation
-#| tbl-cap: "Raw-data validation results before cleaning and splitting."
-BASIC_VALIDATION.rename(columns={
-    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
-}).style.hide(axis="index")
-```
-
-### Training-split checks
-
-Only the training partition was checked for the expected target distribution and anomalous target-feature or feature-feature associations (@tbl-split-validation). The observed training cancellation rate is `{python} f"{TRAIN_TARGET.mean():.1%}"`, within the configured post-deduplication range of `{python} f"{TARGET_RATE_RANGE[0]:.0%}"` to `{python} f"{TARGET_RATE_RANGE[1]:.0%}"`. Associations use absolute Pearson correlation for numeric pairs and Cramér's V otherwise. Test labels do not determine these checks.
-
-```{python}
-#| label: tbl-split-validation
-#| tbl-cap: "Validation of the training partition after deduplication and splitting."
-SPLIT_VALIDATION.rename(columns={
-    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
-}).style.hide(axis="index")
-```
+Failures in blocking checks stop the pipeline. Duplicates and implausible values produce warnings; exact duplicate source rows are subsequently removed before the train/test split. Only the training partition was checked for the expected target distribution and anomalous target-feature or feature-feature associations. Associations use absolute Pearson correlation for numeric pairs and Cramér's V otherwise. Test labels do not determine these checks.
 
 ## Models and evaluation
 
@@ -139,6 +117,28 @@ Two models were compared using `{python} cfg['model']['cv_folds']`-fold cross-va
 Accuracy, precision, recall, F1, ROC-AUC, and AP were also reported at final evaluation. Precision describes how many flagged bookings actually cancel; recall describes how many cancellations are detected. ROC-AUC and AP use predicted probabilities and do not depend on the decision threshold. Accuracy alone is insufficient because a majority-class classifier already reaches `{python} f"{BASELINE_CV['accuracy']:.1%}"` training cross-validation accuracy.
 
 # Results
+
+## Data validation
+
+The raw-data checks summarize the saved validation outcomes before cleaning and splitting (@tbl-basic-validation). The blocking checks passed, while duplicate and implausible-value findings were warnings that informed the deduplication and exclusion steps.
+
+```{python}
+#| label: tbl-basic-validation
+#| tbl-cap: "Raw-data validation results before cleaning and splitting."
+BASIC_VALIDATION.rename(columns={
+    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
+}).style.hide(axis="index")
+```
+
+The training-partition checks confirm the post-deduplication target distribution and feature associations (@tbl-split-validation). The observed training cancellation rate is `{python} f"{TRAIN_TARGET.mean():.1%}"`, within the configured post-deduplication range of `{python} f"{TARGET_RATE_RANGE[0]:.0%}"` to `{python} f"{TARGET_RATE_RANGE[1]:.0%}"`.
+
+```{python}
+#| label: tbl-split-validation
+#| tbl-cap: "Validation of the training partition after deduplication and splitting."
+SPLIT_VALIDATION.rename(columns={
+    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
+}).style.hide(axis="index")
+```
 
 ## Exploratory patterns in the training data
 

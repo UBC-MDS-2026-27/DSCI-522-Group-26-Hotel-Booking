@@ -2,6 +2,20 @@
 
 ## Fixes from earlier feedback (Milestone 4)
 
+### Peer review: @merfraser — addressed by Anushka Seth
+
+[Original review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/28#issuecomment-7537998703).
+
+- **Dataset citation:** Added an accessible Kaggle link and a citation to the
+  original Antonio, Almeida, and Nunes publication in the README Project
+  overview. Evidence: [README Project overview](README.md#project-overview),
+  and the article citation now uses its DOI in
+  [references.bib](analysis/references.bib).
+- **Results layout:** Moved the raw-data and training-split validation tables
+  out of the Methods section and into the Results section, inline with their
+  interpretation and cross-referenced from the surrounding prose. Evidence:
+  [Data validation results](analysis/main_analysis.qmd#data-validation).
+
 ### Peer review: @Kshitij-Agarwal-AI — addressed by Nathan Li
 
 [Original review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/28#issuecomment-7537142866).
