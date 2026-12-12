@@ -9,6 +9,9 @@ This project analyzes hotel booking data and develops a baseline model to predic
 - Nathan Li
 - Anushka Seth
 
+## Dataset Source
+The dataset used in this report are found at https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
+
 ## Live report URL
 
 You can read a copy of the report at https://ubc-mds-2026-27.github.io/DSCI-522-Group-26-Hotel-Booking/
@@ -24,7 +27,7 @@ The workflow uses the Hotel Booking Demand dataset, which contains 119,390 booki
 - `1`: the booking was cancelled
 - `0`: the booking was not cancelled
 
-In the original source, 44,224 bookings were cancelled (37.0%) and 75,166 were not (63.0%). Because the target classes are not evenly balanced, the project emphasizes average precision, recall, and F1 rather than accuracy alone.
+In the original source, 44,224 bookings were cancelled (37.0%) and 75,166 were not (63.0%). Because the target classes are not evenly balanced, the project emphasizes average precision, recall, and F1 where accuracy alone seems insufficient.
 
 ## Analysis
 
@@ -88,7 +91,7 @@ The evaluation reports cross-validation and held-out test metrics, plus the sele
 │       ├── cancellation_by_hotel_month.csv
 │       ├── cancellation_by_lead_time.csv
 │       ├── cv_results.csv
-│       ├── confusion_matrices.csv # Booking counts at thresholds 0.35 and 0.50
+│       ├── confusion_matrices.csv # Booking counts at thresholds 0.35 and 0.50; generated, not committed
 │       ├── model_info.csv
 │       ├── split_validation_results.csv
 │       ├── test_results.csv
@@ -101,13 +104,19 @@ The evaluation reports cross-validation and held-out test metrics, plus the sele
 │   ├── exploratory_analysis.py
 │   ├── fit_model.py
 │   └── evaluate_model.py
-├── src/
+├── src/                        # Helper functions used by the scripts
+│   ├── __init__.py
 │   ├── association_strength.py
-│   └── evaluate.py
+│   ├── check_missingness.py
+│   ├── evaluate.py
+│   └── pairwise_associations.py
 ├── tests/
 │   ├── test_association_strength.py
+│   ├── test_check_missingness.py
+│   ├── test_clean_split_data.py
 │   ├── test_evaluate.py
-│   └── test_evaluate_model.py
+│   ├── test_evaluate_model.py
+│   └── test_pairwise_associations.py
 ├── CHANGELOG.md
 ├── Makefile
 ├── Dockerfile
