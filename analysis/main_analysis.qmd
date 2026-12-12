@@ -17,15 +17,25 @@ affiliations:
   - id: ubc-mds
     name: University of British Columbia, Master of Data Science
 date: 2026-12-05
+bibliography: references.bib
+link-citations: true
+execute:
+  echo: false
+  warning: false
+  message: false
 format:
   html:
     toc: true
+    toc-depth: 3
     embed-resources: true
     format-links: false
   pdf:
     toc: true
 ---
+
 ```{python}
+#| label: setup
+#| include: false
 from pathlib import Path
 
 import pandas as pd
@@ -37,281 +47,244 @@ if ROOT.name == "analysis":
 
 cfg = yaml.safe_load((ROOT / "config.yml").read_text())
 TABLES = ROOT / cfg["results"]["tables"]
+TARGET = cfg["split"]["target"]
+RAW_TARGET = pd.read_csv(ROOT / cfg["data"]["raw"], usecols=[TARGET])[TARGET]
+TRAIN_TARGET = pd.read_csv(ROOT / cfg["data"]["train"], usecols=[TARGET])[TARGET]
+TEST_TARGET = pd.read_csv(ROOT / cfg["data"]["test"], usecols=[TARGET])[TARGET]
+SOURCE_COLUMNS = pd.read_csv(ROOT / cfg["data"]["raw"], nrows=0).columns
+N_PREDICTORS = len(SOURCE_COLUMNS) - len(cfg["split"]["drop_columns"]) - 1
+N_PREPARED = len(TRAIN_TARGET) + len(TEST_TARGET)
 TARGET_RATE_RANGE = cfg["split"]["target_rate_range"]
-TRAIN_TARGET = cfg["split"]["target"]
-TRAIN_TARGET_RATE = pd.read_csv(
-    ROOT / cfg["data"]["train"], usecols=[TRAIN_TARGET]
-)[TRAIN_TARGET].mean()
-CONFUSION = pd.read_csv(TABLES / "confusion_matrices.csv")
+BASIC_VALIDATION = pd.read_csv(TABLES / "basic_validation_results.csv")
+SPLIT_VALIDATION = pd.read_csv(TABLES / "split_validation_results.csv")
+CONFUSION = pd.read_csv(TABLES / "confusion_matrices.csv").sort_values("threshold")
+LOWER_COUNTS = CONFUSION.iloc[0]
+HIGHER_COUNTS = CONFUSION.iloc[-1]
 CV_RESULTS = pd.read_csv(TABLES / "cv_results.csv", index_col="model")
 TEST_RESULTS = pd.read_csv(TABLES / "test_results.csv", index_col="model")
 MODEL_INFO = pd.read_csv(TABLES / "model_info.csv").iloc[0]
 MODEL_NAME = MODEL_INFO["model"]
 SELECTED_THRESHOLD = float(MODEL_INFO["threshold"])
-DEFAULT_RESULTS = TEST_RESULTS.loc[f"{MODEL_NAME} (0.5)"]
-SELECTED_RESULTS = TEST_RESULTS.loc[
-    f"{MODEL_NAME} ({SELECTED_THRESHOLD:g})"
-]
-TRAIN_THRESHOLD_RESULTS = pd.read_csv(
-    TABLES / "threshold_results.csv", index_col="threshold"
-).loc[SELECTED_THRESHOLD]
+DEFAULT_THRESHOLD = 0.5
+DEFAULT_RESULTS = TEST_RESULTS.loc[f"{MODEL_NAME} ({DEFAULT_THRESHOLD:g})"]
+SELECTED_RESULTS = TEST_RESULTS.loc[f"{MODEL_NAME} ({SELECTED_THRESHOLD:g})"]
+THRESHOLDS = pd.read_csv(TABLES / "threshold_results.csv", index_col="threshold")
+DEFAULT_TRAIN_RESULTS = THRESHOLDS.loc[DEFAULT_THRESHOLD]
+SELECTED_TRAIN_RESULTS = THRESHOLDS.loc[SELECTED_THRESHOLD]
+BASELINE_CV = CV_RESULTS.loc["Dummy (majority class)"]
+FINAL_CV = CV_RESULTS.loc[MODEL_NAME]
 ```
 
 # Summary
 
-This project asked whether information known when a hotel booking is made can predict whether that booking will be cancelled. Using the Hotel Booking Demand data from two hotel types, the analysis found that logistic regression ranked cancellations substantially better than a majority-class baseline and could identify more cancellations than the baseline at the final held-out evaluation. The hotel could therefore use the model to prioritize bookings for cancellation-risk follow-up, while accepting a trade-off between catching cancellations and contacting bookings that remain active. The main limitations are that the study covers two hotels and a limited period, uses a random rather than time-based test split, and chooses a threshold for equal precision and recall rather than hotel-specific costs.
+This project asks whether information available when a hotel booking is made can predict cancellation. The original Hotel Booking Demand dataset contains `{python} f"{len(RAW_TARGET):,}"` bookings. After exact duplicate rows were removed, `{python} f"{N_PREPARED:,}"` bookings were used for a stratified train/test split. Logistic regression ranked cancellations substantially better than a majority-class baseline. At the threshold of `{python} f"{SELECTED_THRESHOLD:.2f}"` selected using training data, test recall was `{python} f"{SELECTED_RESULTS['recall']:.1%}"` and precision was `{python} f"{SELECTED_RESULTS['precision']:.1%}"`.
+
+The model could help hotels prioritize cancellation-risk follow-up, with a trade-off between catching cancellations and contacting guests whose bookings remain active. The main limitations are the limited set of hotels and time period, a random rather than time-based split, and threshold selection based on F1 rather than hotel-specific costs.
 
 # Introduction
 
-Hotel cancellations create uncertainty for room inventory, staffing, and revenue management. When a booking is cancelled after an inventory decision or guest-arrival plan has been made, the hotel may lose a room opportunity or spend resources on guests who are unlikely to cancel. A useful cancellation-prediction model could flag high-risk reservations for targeted communication, revised deposit or payment policies, or a carefully managed overbooking strategy. The value of such a model depends on both its ability to rank bookings by risk and the consequences of any intervention, because not every hotel action is appropriate for every false alarm.
+Hotel cancellations create uncertainty for room inventory, staffing, and revenue management. A cancelled booking may leave a room unsold or require last-minute changes in staffing and inventory. A useful prediction model could identify high-risk reservations for targeted communication, revised deposit policies, or carefully managed overbooking. Its value depends on both predictive accuracy and the consequences of intervening on a booking that would not cancel.
 
-This report answers the following question: **Can booking information available at reservation time predict whether a hotel booking will be cancelled, and how does changing the decision threshold affect the usefulness of the prediction?** The question is actionable if the response variable is available for past bookings and the predictors are available before cancellation occurs. It is measurable with the available data because the response is a binary cancellation indicator and the predictors describe individual reservations.
+This report answers the following question: **Can booking information available at reservation time predict whether a hotel booking will be cancelled, and how does changing the decision threshold affect the usefulness of the prediction?**
 
-The Hotel Booking Demand dataset was originally published by Antonio, Almeida, and Nunes and is publicly distributed through Kaggle [1,2]. Each row represents one booking made for a city hotel or resort hotel. The original source contains 119,390 rows and variables describing booking timing, length of stay, guest composition, deposit and market information, previous cancellations, and customer characteristics [1,2]. The variables used in this analysis describe information available at or near the booking stage, while the following variables were excluded: reservation status and reservation status date reveal the final outcome; assigned room type, booking changes, and days in waiting list may reflect events after the initial booking. The target variable is whether the booking was cancelled, coded as 1 for cancellation and 0 for no cancellation. The target supports binary classification and is not evenly balanced: 44,224 bookings, or 37.0%, were cancelled. These features and the target are sufficient to evaluate whether past patterns can predict cancellation in a held-out booking sample.
+The Hotel Booking Demand dataset was published by @antonio2019 and is publicly distributed through Kaggle [@mostipak]. Each row represents one booking from a city hotel or resort hotel and includes booking timing, length of stay, guest composition, market and deposit information, previous cancellations, and customer characteristics. In the original data, `{python} f"{int(RAW_TARGET.sum()):,}"` bookings (`{python} f"{RAW_TARGET.mean():.1%}"`) were cancelled. The binary outcome, `is_canceled`, is coded as 1 for cancellation and 0 for no cancellation.
 
 # Methods
-## Overview of the analysis
 
-The goal of this analysis is to predict whether a hotel booking will be cancelled (`is_canceled`) using information available about the booking. We used the Hotel Booking Demand dataset from Kaggle, which contains 119,390 bookings from a city hotel and a resort hotel. In the original data, 44,224 (37.0%) were cancelled and 75,166 (63.0%) were not.
+## Data preparation and split
 
-We first removed exact duplicate source rows, then removed five columns. `reservation_status` and `reservation_status_date` record the outcome of the booking itself, so keeping them would let the model "see" the answer (target leakage). `assigned_room_type`, `booking_changes` and `days_in_waiting_list` are recorded after the booking is made, so they would not be available when predicting whether a new booking will cancel. The remaining 26 predictors were prepared as follows: missing values in numeric columns were replaced with the median and the columns were standardized; missing values in categorical columns were labelled "Unknown" and one-hot encoded, with levels occurring in less than 1% of the training fold grouped as infrequent. The `agent` and `company` ID columns were treated as categories, with missing IDs coded as -1. The final model was fitted with `{python} int(MODEL_INFO["encoded_features"])` encoded features.
+Exact duplicate source rows were removed before splitting. Five columns were then excluded: `reservation_status` and `reservation_status_date` reveal the final booking outcome, while `assigned_room_type`, `booking_changes`, and `days_in_waiting_list` may reflect events after the initial reservation. Keeping these variables would risk target leakage.
 
-We then split the deduplicated data into 80% training and 20% test partitions, stratified by the target. The training cancellation rate is `{python} f"{TRAIN_TARGET_RATE:.1%}"`; the configured validation range for the deduplicated data is `{python} f"{TARGET_RATE_RANGE[0]:.0%}"` to `{python} f"{TARGET_RATE_RANGE[1]:.0%}"`. All preprocessing was placed inside a scikit-learn pipeline together with the classifier, so imputation, scaling and encoding are learned from training data only and the test set cannot influence them. The test set was kept untouched until the very end.
+The remaining `{python} N_PREDICTORS` predictors were prepared inside a scikit-learn pipeline. Missing numeric values were replaced with training medians, and numeric columns were standardized. Missing categorical values were labelled "Unknown" and categories were one-hot encoded. Categories occurring in less than `{python} f"{cfg['model']['one_hot_min_frequency']:.0%}"` of a training fold were grouped as infrequent. The `agent` and `company` identifiers were treated as categories, with missing IDs coded as -1. The fitted model uses `{python} int(MODEL_INFO['encoded_features'])` encoded features.
 
-The remaining steps were:
-
-1. Fit a baseline model and a logistic regression model and compare them using 5-fold cross-validation on the training set.
-2. Select the final model using the cross-validation results only.
-3. Choose a decision threshold using out-of-fold predictions on the training set.
-4. Evaluate the final model once on the held-out test set.
-
-## Evaluation metrics
-We report accuracy, precision, recall, F1, ROC-AUC and average precision (AP), but different metrics play different roles:
-
-- **Average precision (primary metric for model selection).** The practical use of this model is to flag bookings that are likely to cancel so the hotel can act on them. AP summarizes the trade-off between precision (how many flagged bookings really cancel) and recall (how many cancellations we catch) across all possible thresholds, and it focuses on the cancellation class. It does not depend on a particular threshold, so it measures how well the model ranks bookings by risk. Because the baseline's AP equals the positive rate (`{python} f"{CV_RESULTS.loc['Dummy (majority class)', 'average_precision']:.3f}"`), it also has an easy-to-read reference point.
-
-- **F1 (metric for choosing the threshold).** Once the model ranks bookings, we must decide how high the predicted probability has to be before a booking is flagged. We chose the threshold that maximizes F1, which weights precision and recall equally. This is a neutral assumption, because we do not have the hotel's actual costs of a missed cancellation versus a false alarm.
-
-- **Precision, recall, ROC-AUC and accuracy (supporting metrics).** Precision and recall show the two kinds of error directly. ROC-AUC is reported as a second threshold-free measure of ranking quality. Accuracy is reported for completeness, but it is a weak headline metric here because the do-nothing baseline already reaches `{python} f"{CV_RESULTS.loc['Dummy (majority class)', 'accuracy']:.1%}"`.
+The deduplicated data were split into `{python} f"{1 - cfg['split']['test_size']:.0%}"` training (`{python} f"{len(TRAIN_TARGET):,}"` bookings) and `{python} f"{cfg['split']['test_size']:.0%}"` test (`{python} f"{len(TEST_TARGET):,}"` bookings) partitions, stratified by the outcome with random seed `{python} cfg['seed']`. Preprocessing was learned inside each training fold, preventing validation or test observations from influencing imputation, scaling, or encoding. The held-out test set was reserved for final evaluation [@sklearn-cross-validation].
 
 ## Data validation
 
-### Basic data checks
+### Raw-data checks
 
-Before cleaning and splitting, `validate_data.py` checks the original
-CSV for file format, column names, empty observations, missingness,
-column types, duplicates, outlier values, and categorical levels. These
-correspond to checklist items 1–8.
+Before cleaning and splitting, the raw CSV was checked for file format, column names, empty observations, missingness, data types, duplicates, outliers, and categorical levels. Missingness limits were 0.1% for children, 1% for country, 15% for agent, and 96% for company; all other columns were required to be complete. These ceilings allow a small margin above missingness in the original source. Non-missing category labels must match the allowed labels, and categorical columns must have multiple observed levels.
 
-Missingness limits are 0.1% for children, 1% for country, 15% for agent,
-and 96% for company. All other columns must be complete. These limits
-allow a small margin above the missingness observed in the original
-source. Non-missing categorical values must match the fixed source
-labels, and categorical columns must contain multiple observed levels.
-
-Failures in format, structure, missingness, types, or categories stop
-the script. Duplicate observations produce a warning in the raw-data
-validation output; `clean_split_data.py` removes exact duplicate source
-rows before creating the train/test partitions.
-
-The table below is read from the validation script's saved output;
-the report does not rerun the checks.
+Failures in blocking checks stop the pipeline. Duplicates and implausible values produce warnings; exact duplicate source rows are subsequently removed before the train/test split. @tbl-basic-validation summarizes the saved checks, including the warnings. The report reads their outputs rather than rerunning validation.
 
 ```{python}
-pd.read_csv(TABLES / "basic_validation_results.csv")
+#| label: tbl-basic-validation
+#| tbl-cap: "Raw-data validation results before cleaning and splitting."
+BASIC_VALIDATION.rename(columns={
+    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
+}).style.hide(axis="index")
 ```
 
-### Training split checks
+### Training-split checks
 
-After splitting, `validate_split_data.py` checks the training partition
-only, so the held-out test set does not influence data decisions. It
-confirms that the cancellation rate is within the configured post-deduplication
-range (item 9)
-and that no feature is anomalously associated with the target, which
-would suggest leakage (item 10), or with another feature (item 11).
-Associations use absolute Pearson correlation for numeric pairs and
-Cramér's V otherwise.
+Only the training partition was checked for the expected target distribution and anomalous target-feature or feature-feature associations (@tbl-split-validation). The observed training cancellation rate is `{python} f"{TRAIN_TARGET.mean():.1%}"`, within the configured post-deduplication range of `{python} f"{TARGET_RATE_RANGE[0]:.0%}"` to `{python} f"{TARGET_RATE_RANGE[1]:.0%}"`. Associations use absolute Pearson correlation for numeric pairs and Cramér's V otherwise. Test labels do not determine these checks.
 
 ```{python}
-pd.read_csv(TABLES / "split_validation_results.csv")
+#| label: tbl-split-validation
+#| tbl-cap: "Validation of the training partition after deduplication and splitting."
+SPLIT_VALIDATION.rename(columns={
+    "item": "Item", "check": "Check", "status": "Status", "details": "Details"
+}).style.hide(axis="index")
 ```
 
+## Models and evaluation
 
-## Classification analysis
+Two models were compared using `{python} cfg['model']['cv_folds']`-fold cross-validation on the training data:
 
-The training and test partitions are created by `clean_split_data.py` using the configured target, test size, and random seed. Exploratory analysis and model selection use the training partition only; the held-out test partition is used once for final evaluation.
+- **Majority-class baseline:** predicts "not cancelled" for every booking. This provides a reference for evaluating whether the predictors improve on the majority-class rule.
+- **Logistic regression:** provides cancellation probabilities that can be ranked or converted to decisions at different thresholds. It is a relatively fast and interpretable starting point for tabular classification, although its linear log-odds assumption can miss nonlinear patterns and interactions [@sklearn-logistic; @hastie2009].
 
-### Exploratory analysis of the training set
+**Average precision (AP)** was the model-selection metric because it summarizes the precision-recall trade-off for the cancellation class across thresholds. The baseline AP is `{python} f"{BASELINE_CV['average_precision']:.3f}"`. **F1** was used to choose a decision threshold from out-of-fold training predictions, weighting precision and recall equally in the absence of hotel-specific costs.
 
-These descriptive plots are generated from the training partition by `exploratory_analysis.py`. They show class balance and how cancellation rates vary by lead time, deposit type, hotel, and arrival month.
-
-![Training-set cancellation balance](../results/figures/cancellation_balance.png)
-
-**Figure 1. Training-set cancellation balance.** The plot compares the number and percentage of cancelled and not-cancelled bookings in the 80% training partition.
-
-![Cancellation rate by booking lead time](../results/figures/cancellation_by_lead_time.png)
-
-**Figure 2. Cancellation rate by booking lead time.** The bars show the observed cancellation rate within each lead-time interval.
-
-![Cancellation rate by deposit type](../results/figures/cancellation_by_deposit_type.png)
-
-**Figure 3. Cancellation rate by deposit type.** The bars compare observed cancellation rates across deposit categories.
-
-![Arrival-month cancellation pattern by hotel type](../results/figures/cancellation_by_hotel_month.png)
-
-**Figure 4. Arrival-month cancellation pattern by hotel type.** The heatmap shows cancellation rates for each arrival month in both hotel categories.
-
-#### Exploratory summary tables
-
-These are the CSV summaries produced by `exploratory_analysis.py`.
-
-**Cancellation balance**
-```{python}
-pd.read_csv(TABLES / "cancellation_balance.csv")
-```
-
-**Cancellation rate by lead-time band**
-```{python}
-pd.read_csv(TABLES / "cancellation_by_lead_time.csv")
-```
-
-**Cancellation rate by deposit type**
-```{python}
-pd.read_csv(TABLES / "cancellation_by_deposit_type.csv")
-```
-
-**Cancellation rate by hotel and arrival month**
-```{python}
-pd.read_csv(TABLES / "cancellation_by_hotel_month.csv")
-```
-
-### Models
-We compared two models:
-
-- **Baseline (majority-class dummy classifier).** This predicts "not cancelled" for every booking. It does not learn anything, but it gives a floor that any useful model must beat, and it shows why accuracy alone is misleading here (it already scores `{python} f"{CV_RESULTS.loc['Dummy (majority class)', 'accuracy']:.1%}"`).
-
-- **Logistic regression.** This is a standard, well-understood classifier for a binary outcome. It outputs a probability of cancellation for each booking, which we need in order to rank bookings by risk and to adjust the decision threshold. It trains quickly with `{python} int(MODEL_INFO["encoded_features"])` encoded features after grouping rare categorical levels, and its coefficients show which booking characteristics raise or lower cancellation risk, which makes the results easier to explain to a hotel manager. We used it as our main model because it is a strong, interpretable starting point for a tabular problem with many categorical variables.
-
-### Cross-validated comparison (training set only)
-```{python}
-pd.read_csv(TABLES / "cv_results.csv", index_col="model")
-```
-
-Table 1. 5-fold cross-validation results on the training set
-
-### Visualizing cross-validation performance
-
-These mean scores are computed from cross-validation on the training set. Average precision is the model-selection metric; F1 is shown at the default threshold of 0.5.
-
-![Training cross-validation performance](../results/figures/cv_performance.png)
-
-**Figure 5. Training cross-validation performance.** The bars compare average precision and F1 across the five training folds for the baseline and logistic regression.
-
-### Model Selection
-
-The table below reports the model selected by cross-validation, its selected threshold, and the number of encoded features from `fit_model.py`.
-
-```{python}
-pd.read_csv(TABLES / "model_info.csv")
-```
-
-### Threshold selection (training set only)
-```{python}
-pd.read_csv(TABLES / "threshold_results.csv", index_col="threshold")
-```
-Table 2. Scoring across different thresholds (default is 0.5)
-
-### Visualizing the training threshold trade-off
-
-This plot uses out-of-fold predictions on the training set. The marker shows the threshold selected by training F1; it does not use the held-out test labels.
-
-![Precision-recall trade-off across decision thresholds](../results/figures/threshold_tradeoff.png)
-
-**Figure 6. Precision-recall trade-off across decision thresholds.** The plot uses out-of-fold training predictions, and the vertical marker shows the threshold selected by training F1.
-
-### Final evaluation (held-out test set, used once)
-```{python}
-pd.read_csv(TABLES / "test_results.csv", index_col="model")
-```
-
-Table 3. Final results on the held-out test set
+Accuracy, precision, recall, F1, ROC-AUC, and AP were also reported at final evaluation. Precision describes how many flagged bookings actually cancel; recall describes how many cancellations are detected. ROC-AUC and AP use predicted probabilities and do not depend on the decision threshold. Accuracy alone is insufficient because a majority-class classifier already reaches `{python} f"{BASELINE_CV['accuracy']:.1%}"` training cross-validation accuracy.
 
 # Results
 
-Figures 1 through 4 summarize the training-set cancellation patterns that motivated the modelling analysis. Figure 1 establishes the class imbalance, while Figures 2 through 4 show how cancellation rates vary by lead time, deposit type, arrival month, and hotel type. Table 1 and Figure 5 compare the model candidates, and Table 2 and Figure 6 describe the threshold trade-off before the final held-out evaluation in Table 3.
+## Exploratory patterns in the training data
 
-The main finding is that booking attributes can support useful cancellation-risk ranking even though the majority-class baseline has misleadingly high accuracy. The held-out results show that the selected logistic regression model outperforms the baseline across the threshold-dependent and threshold-independent metrics, and that lowering the decision threshold changes the balance between missed cancellations and false alarms.
+The training set is imbalanced (@fig-cancellation-balance; @tbl-cancellation-balance). Cancellation rates vary with lead time (@fig-lead-time; @tbl-lead-time), deposit type (@fig-deposit-type; @tbl-deposit-type), and arrival month and hotel type (@fig-hotel-month; @tbl-hotel-month). These are descriptive associations in training data, rather than estimates of causal effects.
 
-## Model comparison
-Table 1 shows the 5-fold cross-validation results on the training set. The baseline reaches `{python} f"{CV_RESULTS.loc['Dummy (majority class)', 'accuracy']:.1%}"` accuracy only by predicting that no booking cancels, so its precision, recall and F1 are all 0, its ROC-AUC is 0.500 (no discrimination) and its AP of `{python} f"{CV_RESULTS.loc['Dummy (majority class)', 'average_precision']:.3f}"` equals the cancellation rate. Logistic regression is far better on every measure, with an AP of `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'average_precision']:.3f}"`, a ROC-AUC of `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'roc_auc']:.3f}"` and an F1 of `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'f1']:.3f}"`. Because AP was our selection metric, logistic regression was selected as the final model.
+![Number and percentage of cancelled and not-cancelled bookings in the training partition.](../results/figures/cancellation_balance.png){#fig-cancellation-balance width=85% fig-align="center"}
 
-## Threshold selection
-At the default threshold of 0.5, logistic regression has a precision of `{python} f"{DEFAULT_RESULTS['precision']:.3f}"` but a recall of only `{python} f"{DEFAULT_RESULTS['recall']:.3f}"`, so it misses about 3 in 10 cancellations. Using out-of-fold predictions on the training set, we examined thresholds from 0.20 to 0.80. Lowering the threshold increases recall and lowers precision, and F1 was highest at **`{python} f"{SELECTED_THRESHOLD:.2f}"`** (precision `{python} f"{TRAIN_THRESHOLD_RESULTS['precision']:.3f}"`, recall `{python} f"{TRAIN_THRESHOLD_RESULTS['recall']:.3f}"`, F1 `{python} f"{TRAIN_THRESHOLD_RESULTS['f1']:.3f}"` in the training data).
+```{python}
+#| label: tbl-cancellation-balance
+#| tbl-cap: "Cancellation counts and shares in the training partition."
+pd.read_csv(TABLES / "cancellation_balance.csv").rename(columns={
+    "status": "Booking status", "bookings": "Bookings", "share": "Share"
+}).style.hide(axis="index").format({"Bookings": "{:,.0f}", "Share": "{:.1%}"})
+```
 
-## Test set performance
-Table 3 shows the final results on the held-out test set. At the default threshold, the test results closely match the cross-validation estimates (AP `{python} f"{DEFAULT_RESULTS['average_precision']:.3f}"` vs. `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'average_precision']:.3f}"`, ROC-AUC `{python} f"{DEFAULT_RESULTS['roc_auc']:.3f}"` vs. `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'roc_auc']:.3f}"`, F1 `{python} f"{DEFAULT_RESULTS['f1']:.3f}"` vs. `{python} f"{CV_RESULTS.loc[MODEL_NAME, 'f1']:.3f}"`), so the model does not appear to be overfitted. With the threshold of `{python} f"{SELECTED_THRESHOLD:.2f}"` chosen on training data, the test set shows the same pattern: recall rises from `{python} f"{DEFAULT_RESULTS['recall']:.3f}"` to `{python} f"{SELECTED_RESULTS['recall']:.3f}"` and F1 from `{python} f"{DEFAULT_RESULTS['f1']:.3f}"` to `{python} f"{SELECTED_RESULTS['f1']:.3f}"`, while precision falls from `{python} f"{DEFAULT_RESULTS['precision']:.3f}"` to `{python} f"{SELECTED_RESULTS['precision']:.3f}"` and accuracy falls from `{python} f"{DEFAULT_RESULTS['accuracy']:.3f}"` to `{python} f"{SELECTED_RESULTS['accuracy']:.3f}"`. AP and ROC-AUC are unchanged because they do not depend on the threshold.
+![Observed cancellation rate within each booking lead-time interval in the training partition.](../results/figures/cancellation_by_lead_time.png){#fig-lead-time width=85% fig-align="center"}
+
+```{python}
+#| label: tbl-lead-time
+#| tbl-cap: "Training cancellation rates and booking counts by lead-time band."
+pd.read_csv(TABLES / "cancellation_by_lead_time.csv").rename(columns={
+    "lead_time_band": "Lead time (days)",
+    "cancellation_rate": "Cancellation rate", "bookings": "Bookings"
+}).style.hide(axis="index").format({
+    "Cancellation rate": "{:.1%}", "Bookings": "{:,.0f}"
+})
+```
+
+![Observed cancellation rates across deposit categories in the training partition.](../results/figures/cancellation_by_deposit_type.png){#fig-deposit-type width=85% fig-align="center"}
+
+```{python}
+#| label: tbl-deposit-type
+#| tbl-cap: "Training cancellation rates and booking counts by deposit type."
+pd.read_csv(TABLES / "cancellation_by_deposit_type.csv").rename(columns={
+    "deposit_type": "Deposit type", "cancellation_rate": "Cancellation rate",
+    "bookings": "Bookings"
+}).style.hide(axis="index").format({
+    "Cancellation rate": "{:.1%}", "Bookings": "{:,.0f}"
+})
+```
+
+![Cancellation rates by arrival month and hotel type in the training partition.](../results/figures/cancellation_by_hotel_month.png){#fig-hotel-month width=90% fig-align="center"}
+
+```{python}
+#| label: tbl-hotel-month
+#| tbl-cap: "Training cancellation rates by arrival month and hotel type."
+pd.read_csv(TABLES / "cancellation_by_hotel_month.csv").pivot(
+    index="arrival_date_month", columns="hotel", values="cancellation_rate"
+).reindex([
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+]).rename_axis(index="Arrival month", columns="Hotel").style.format("{:.1%}")
+```
+
+## Cross-validated model comparison
+
+@tbl-cv-results and @fig-cv-performance compare the candidates using training cross-validation. The baseline achieves `{python} f"{BASELINE_CV['accuracy']:.1%}"` accuracy, but its precision, recall, and F1 are `{python} f"{BASELINE_CV['f1']:.3f}"`, and its ROC-AUC is `{python} f"{BASELINE_CV['roc_auc']:.3f}"`. Logistic regression achieves AP of `{python} f"{FINAL_CV['average_precision']:.3f}"`, ROC-AUC of `{python} f"{FINAL_CV['roc_auc']:.3f}"`, and F1 of `{python} f"{FINAL_CV['f1']:.3f}"`. It was selected using AP, without consulting test performance.
+
+```{python}
+#| label: tbl-cv-results
+#| tbl-cap: "Mean cross-validation scores on the training data; F1 is evaluated at the default decision threshold."
+CV_RESULTS.rename(columns={
+    "accuracy": "Accuracy", "precision": "Precision", "recall": "Recall",
+    "f1": "F1", "roc_auc": "ROC-AUC", "average_precision": "AP"
+}).rename_axis("Model").style.format("{:.3f}")
+```
+
+![Mean training cross-validation average precision and F1 for each model.](../results/figures/cv_performance.png){#fig-cv-performance width=85% fig-align="center"}
+
+The saved model and its training-selected threshold are summarized in @tbl-model-info.
+
+```{python}
+#| label: tbl-model-info
+#| tbl-cap: "Selected model, decision threshold, and number of encoded features."
+pd.read_csv(TABLES / "model_info.csv").rename(columns={
+    "model": "Model", "threshold": "Selected threshold",
+    "encoded_features": "Encoded features"
+}).style.hide(axis="index").format({
+    "Selected threshold": "{:.2f}", "Encoded features": "{:,.0f}"
+})
+```
+
+## Threshold selection using training predictions
+
+The candidate thresholds range from `{python} f"{THRESHOLDS.index.min():.2f}"` to `{python} f"{THRESHOLDS.index.max():.2f}"`. @tbl-threshold-results and @fig-threshold-tradeoff show the out-of-fold training precision-recall trade-off. At the default threshold of `{python} f"{DEFAULT_THRESHOLD:.2f}"`, training precision is `{python} f"{DEFAULT_TRAIN_RESULTS['precision']:.3f}"` and recall is `{python} f"{DEFAULT_TRAIN_RESULTS['recall']:.3f}"`. F1 is highest at **`{python} f"{SELECTED_THRESHOLD:.2f}"`**, with precision `{python} f"{SELECTED_TRAIN_RESULTS['precision']:.3f}"`, recall `{python} f"{SELECTED_TRAIN_RESULTS['recall']:.3f}"`, and F1 `{python} f"{SELECTED_TRAIN_RESULTS['f1']:.3f}"`.
+
+```{python}
+#| label: tbl-threshold-results
+#| tbl-cap: "Precision, recall, and F1 from out-of-fold training predictions across candidate thresholds."
+THRESHOLDS.rename(columns={
+    "precision": "Precision", "recall": "Recall", "f1": "F1"
+}).rename_axis("Threshold").style.format("{:.3f}").format_index("{:.2f}")
+```
+
+![Out-of-fold training precision, recall, and F1 across candidate decision thresholds; the vertical marker identifies the training-selected threshold.](../results/figures/threshold_tradeoff.png){#fig-threshold-tradeoff width=85% fig-align="center"}
+
+## Held-out test performance
+
+@tbl-test-results reports the final evaluation. At the default threshold, test and cross-validation scores are similar: AP is `{python} f"{DEFAULT_RESULTS['average_precision']:.3f}"` versus `{python} f"{FINAL_CV['average_precision']:.3f}"`, ROC-AUC is `{python} f"{DEFAULT_RESULTS['roc_auc']:.3f}"` versus `{python} f"{FINAL_CV['roc_auc']:.3f}"`, and F1 is `{python} f"{DEFAULT_RESULTS['f1']:.3f}"` versus `{python} f"{FINAL_CV['f1']:.3f}"`. This suggests a limited train/test performance gap under this random split; it does not establish performance on future or external bookings.
+
+At the training-selected threshold of `{python} f"{SELECTED_THRESHOLD:.2f}"`, test recall changes from `{python} f"{DEFAULT_RESULTS['recall']:.3f}"` to `{python} f"{SELECTED_RESULTS['recall']:.3f}"`, F1 from `{python} f"{DEFAULT_RESULTS['f1']:.3f}"` to `{python} f"{SELECTED_RESULTS['f1']:.3f}"`, precision from `{python} f"{DEFAULT_RESULTS['precision']:.3f}"` to `{python} f"{SELECTED_RESULTS['precision']:.3f}"`, and accuracy from `{python} f"{DEFAULT_RESULTS['accuracy']:.3f}"` to `{python} f"{SELECTED_RESULTS['accuracy']:.3f}"`. AP and ROC-AUC are unchanged because they do not depend on the threshold.
+
+```{python}
+#| label: tbl-test-results
+#| tbl-cap: "Final scores on the held-out test set, with the baseline and both default and training-selected model thresholds."
+TEST_RESULTS.rename(columns={
+    "accuracy": "Accuracy", "precision": "Precision", "recall": "Recall",
+    "f1": "F1", "roc_auc": "ROC-AUC", "average_precision": "AP"
+}).rename_axis("Model / threshold").style.format("{:.3f}")
+```
 
 ### Booking counts at two decision thresholds
 
-@tbl-confusion-matrices compares the same held-out bookings at thresholds 0.35
-and 0.50. A positive prediction flags a booking as likely to cancel. True
-positives are cancellations correctly flagged; false positives are bookings
-flagged that did not cancel. False negatives are missed cancellations, and true
-negatives are bookings correctly predicted not to cancel. Each row accounts
-for all `{python} int(CONFUSION.iloc[0, 1:].sum())` test bookings.
+@tbl-confusion-matrices compares two prespecified thresholds, `{python} f"{LOWER_COUNTS['threshold']:.2f}"` and `{python} f"{HIGHER_COUNTS['threshold']:.2f}"`, on the same `{python} f"{len(TEST_TARGET):,}"` held-out bookings. A positive prediction flags a booking as likely to cancel. True positives are cancellations correctly flagged, false positives are flagged bookings that did not cancel, false negatives are missed cancellations, and true negatives are bookings correctly predicted not to cancel.
 
 ```{python}
 #| label: tbl-confusion-matrices
-#| tbl-cap: "Held-out booking counts at decision thresholds 0.35 and 0.50."
-#| echo: false
+#| tbl-cap: "Held-out booking counts at two prespecified decision thresholds."
 CONFUSION.rename(columns={
-    "threshold": "Threshold",
-    "true_negatives": "True negatives (TN)",
+    "threshold": "Threshold", "true_negatives": "True negatives (TN)",
     "false_positives": "False positives (FP)",
-    "false_negatives": "False negatives (FN)",
-    "true_positives": "True positives (TP)",
+    "false_negatives": "False negatives (FN)", "true_positives": "True positives (TP)"
 }).set_index("Threshold").style.format("{:,.0f}").format_index("{:.2f}")
 ```
 
-At 0.35, the hotel would flag
-`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.35), ["true_positives", "false_positives"]].sum(axis=1).iloc[0])`
-bookings and miss
-`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.35), "false_negatives"].iloc[0])`
-cancellations. At 0.50, it would flag
-`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.50), ["true_positives", "false_positives"]].sum(axis=1).iloc[0])`
-bookings and miss
-`{python} int(CONFUSION.loc[CONFUSION["threshold"].eq(0.50), "false_negatives"].iloc[0])`
-cancellations. These counts describe the operational trade-off; the model and
-its selected threshold are still determined using training data only.
+At `{python} f"{LOWER_COUNTS['threshold']:.2f}"`, the hotel would flag `{python} f"{int(LOWER_COUNTS['true_positives'] + LOWER_COUNTS['false_positives']):,}"` bookings and miss `{python} f"{int(LOWER_COUNTS['false_negatives']):,}"` cancellations. At `{python} f"{HIGHER_COUNTS['threshold']:.2f}"`, it would flag `{python} f"{int(HIGHER_COUNTS['true_positives'] + HIGHER_COUNTS['false_positives']):,}"` bookings and miss `{python} f"{int(HIGHER_COUNTS['false_negatives']):,}"` cancellations. This illustrative comparison does not choose a threshold using test labels; the threshold selected on training data remains `{python} f"{SELECTED_THRESHOLD:.2f}"`.
 
-## Best model
+## Selected model and operational trade-off
 
-The best model is **logistic regression with a decision threshold of `{python} f"{SELECTED_THRESHOLD:.2f}"`**. It clearly outperforms the baseline and catches `{python} f"{SELECTED_RESULTS['recall']:.0%}"` of cancellations, compared with `{python} f"{DEFAULT_RESULTS['recall']:.0%}"` at the default threshold. The cost is more false alarms: `{python} f"{1 - SELECTED_RESULTS['precision']:.0%}"` of flagged bookings do not cancel, compared with `{python} f"{1 - DEFAULT_RESULTS['precision']:.0%}"` at 0.5. We consider this a reasonable trade if an unsold room caused by a missed cancellation is more costly to the hotel than a flagged booking that turns out to show up. If the hotel instead wants to be more certain that flagged bookings will cancel, a higher threshold, such as 0.5, is more appropriate.
+The selected model is **`{python} MODEL_NAME` with a decision threshold of `{python} f"{SELECTED_THRESHOLD:.2f}"`**. It catches `{python} f"{SELECTED_RESULTS['recall']:.0%}"` of cancellations, compared with `{python} f"{DEFAULT_RESULTS['recall']:.0%}"` at the default threshold. The cost is more false alarms: `{python} f"{1 - SELECTED_RESULTS['precision']:.0%}"` of flagged bookings do not cancel, compared with `{python} f"{1 - DEFAULT_RESULTS['precision']:.0%}"` at the default threshold (@tbl-test-results). A hotel may prefer this trade-off if missed cancellations are more costly than unnecessary follow-up; otherwise it may choose a higher threshold.
 
 # Discussion
 
-These results answer the stated question by showing that information available at booking time can identify likely cancellations, and that the useful threshold depends on the hotel's operational priorities. The findings are consistent with the training patterns in Figures 1 through 4, where cancellation frequency varies across booking lead time, deposit type, and temporal or hotel characteristics. It was reasonable to expect some ranking advantage over the baseline because cancellation behavior differs across these booking attributes, although the size of the difference at held-out evaluation was favorable.
+Booking attributes provide useful cancellation-risk ranking under the evaluated split. The descriptive training patterns in @fig-cancellation-balance, @fig-lead-time, @fig-deposit-type, and @fig-hotel-month are consistent with differences in cancellation frequency across booking characteristics. The held-out results in @tbl-test-results show the practical effect of converting those probabilities into decisions.
 
-The real-world meaning is that a hotel could use the model to rank reservations by cancellation risk rather than making a binary decision about every booking. At the 0.5 threshold, the model catches fewer cancellations but is more certain that a flagged booking is likely to cancel. At 0.35, it catches more cancellations but also flags more bookings that remain active. This makes the threshold decision a business question: the hotel should prefer the lower threshold if a missed cancellation is more costly, and the higher threshold if unnecessary intervention or a false alarm is more costly.
+A hotel could use the model to prioritize communication rather than make automatic decisions about every reservation. Lower thresholds detect more cancellations but increase follow-up on bookings that remain active, as the booking counts in @tbl-confusion-matrices illustrate. The operating point should therefore reflect documented intervention costs and the cost of a missed cancellation, rather than F1 alone [@sklearn-logistic; @hastie2009].
 
-## Limitations
+## Limitations and future work
 
-- Only one model besides the baseline was compared, so we cannot say logistic regression is the best possible model. Logistic regression assumes linear effects on the log-odds and may miss interactions between features (for example, lead time and deposit type). A tree-based model such as gradient boosting is the natural next step.
-- The threshold was chosen to maximize F1, which is an assumption of equal importance for precision and recall, not a cost derived from the hotel's business.
-- The data come from two hotels over a limited time period, and we used a random split rather than a time-based split. Performance on future bookings, or at other hotels, may be lower.
+- Only one model besides the baseline was compared. Logistic regression assumes linear effects on the log-odds and may miss interactions or nonlinear patterns; a tree-based model is a possible comparison.
+- Threshold selection maximizes F1, which weights precision and recall equally rather than using hotel-specific costs.
+- The dataset covers a limited set of hotels and time period. A random split may not represent performance on later bookings or different hotels.
 
-If deployed, the model could affect guest communication, staffing, inventory control, and revenue-management decisions. At a lower threshold, a hotel may contact more at-risk guests or hold inventory more conservatively, but it will also spend resources on bookings that would have remained active. A higher threshold reduces this false-alert burden but misses more cancellations. The appropriate operating point should therefore be based on documented cancellation costs and the cost of intervention, rather than F1 alone [4,5].
+Future work could use time-based validation, test nonlinear or cost-sensitive models, and estimate the expected financial impact of intervention at different thresholds. External validation is needed before treating these results as evidence of operational performance beyond this dataset [@antonio2019; @sklearn-cross-validation; @hastie2009].
 
-Future work could compare time-based validation with the random split and test nonlinear or cost-sensitive models. It could also estimate expected profit or room opportunity cost for each threshold, add pricing and inventory information, and evaluate whether the model remains accurate for a later period or a hotel outside this dataset [1,3,5].
+# References {.unnumbered}
 
-# References
-
-[1] Antonio, N., Almeida, A., & Nunes, L. (2019). Hotel booking demand datasets. *Data in Brief, 22*, 41-49. https://doi.org/10.1016/j.dib.2019.01.003
-
-[2] Mostipak, J. (2020). Hotel booking demand. Kaggle. https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
-
-[3] Scikit-learn developers. (n.d.). Cross-validation: evaluating estimator performance. https://scikit-learn.org/stable/modules/cross_validation.html
-
-[4] Scikit-learn developers. (n.d.). Logistic regression. https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
-
-[5] Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. https://doi.org/10.1007/978-0-387-84858-7
+::: {#refs}
+:::
