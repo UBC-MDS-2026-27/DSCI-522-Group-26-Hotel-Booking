@@ -22,7 +22,7 @@ This project asks whether hotel-booking information available at reservation tim
 
 ## Project overview
 
-The workflow uses the Hotel Booking Demand dataset, which contains 119,390 bookings from City Hotels and Resort Hotels. The target variable is `is_canceled`:
+The workflow uses the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand), originally published by Antonio, Almeida, and Nunes (2019) in *[Hotel booking demand datasets](https://doi.org/10.1016/j.dib.2018.11.126)*, Data in Brief, 22, 41–49. The dataset contains 119,390 bookings from City Hotels and Resort Hotels. The target variable is `is_canceled`:
 
 - `1`: the booking was cancelled
 - `0`: the booking was not cancelled
